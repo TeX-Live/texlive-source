@@ -1,0 +1,6 @@
+#!/usr/bin/env sh
+script="$(dirname "$0")/texlive-pkgassist.lua"
+if [ ! -f "$script" ]; then
+    script=$(kpsewhich --format=texmfscripts texlive-pkgassist.lua) || exit 1
+fi
+exec texlua "$script" "$@"

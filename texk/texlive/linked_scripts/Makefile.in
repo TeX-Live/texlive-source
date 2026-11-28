@@ -489,6 +489,7 @@ texmf_other_scripts = \
 	texlive/updmap-user.sh \
 	texlive/updmap.pl \
 	texlive-extra/e2pall.pl \
+	texlive-pkgassist/tlpkgassist \
 	texliveonfly/texliveonfly.py \
 	texloganalyser/texloganalyser \
 	texlogfilter/texlogfilter \

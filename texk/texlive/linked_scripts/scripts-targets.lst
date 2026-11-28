@@ -205,6 +205,7 @@ texmf-dist/scripts/texlive/updmap-sys.sh updmap-sys
 texmf-dist/scripts/texlive/updmap-user.sh updmap-user
 texmf-dist/scripts/texlive/updmap.pl updmap
 texmf-dist/scripts/texlive-extra/e2pall.pl e2pall
+texmf-dist/scripts/texlive-pkgassist/tlpkgassist tlpkgassist
 texmf-dist/scripts/texliveonfly/texliveonfly.py texliveonfly
 texmf-dist/scripts/texloganalyser/texloganalyser texloganalyser
 texmf-dist/scripts/texlogfilter/texlogfilter texlogfilter
