@@ -994,7 +994,7 @@ Options:
   --version                              print program version]]
 
 versionmsg = [[
-texlogsieve 1.6.1
+texlogsieve 1.6.2
 Copyright (C) 2021-2026 Nelson Lago <lago@ime.usp.br>
 License GPLv3+: GNU GPL version 3 or later <https://gnu.org/licenses/gpl.html>.
 This is free software: you are free to change and redistribute it.
@@ -3045,7 +3045,9 @@ beginningOfLineDebugStringsHandler.patterns = {
   .. "%s*L3 programming layer <" .. datepat .. ">.*\n"
   .. "%s*%*%*%*%*%*%*%*%*%*%*%*",
 
-  '^\\[^%s=]+=[^%s=]+', -- "\c@chapter=\count174"
+  -- "\c@chapter=\count174", "\pgf@sys@id@count=\count286" etc
+  '^\\[^%s=]+=[^%s=]+',
+
   "^\\openout%d+%s*=%s*`?[^']+'?%.?",
 
   '^Lua module: lualibs%-extended ' .. datepat
@@ -3097,6 +3099,18 @@ beginningOfLineDebugStringsHandler.patterns = {
 
   '^%[Loading MPS to PDF converter %(version ' .. datepat .. '%)%.%]',
 
+  -- package lua-ul
+  '^Lua function luaul.+',
+  '^Lua function sw@slant.+',
+
+  -- from pgfsys.code.tex
+  '^Lua function pgfsys@strcmp.+',
+
+  -- package colortbl
+  '^new hooks used!!',
+
+  '^%*%*%*%*%*%* mdframed patching \\endmdf@trivlist\n'
+  .. '%*%*%*%*%*%* %-%- success%*%*%*%*%*%*\n',
 
   '^See the caption package documentation for explanation%.',
 
@@ -3520,6 +3534,9 @@ beginningOfLineWarningStringsHandler.patterns = {
 
   '^%a+TeX warning: %a+tex %(file ' .. filepat .. '%): PDF inclusion: '
                .. 'multiple pdfs with page group included in a single page',
+
+  '^%*%*%*%*%*%* mdframed patching \\endmdf@trivlist\n'
+  .. '%*%*%*%*%*%* %-%- failed%*%*%*%*%*%*\n',
 }
 
 
