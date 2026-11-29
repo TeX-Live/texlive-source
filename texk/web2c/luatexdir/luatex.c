@@ -33,8 +33,8 @@
 */
 
 int luatex_version = 127;
-int luatex_revision = 11;
-const char *luatex_version_string = "1.27.11";
+int luatex_revision = 13;
+const char *luatex_version_string = "1.27.13";
 const char *engine_name = my_name;
 
 #include <kpathsea/c-ctype.h>
@@ -846,7 +846,7 @@ int getrandomseed(void)
     ftime(&tb);
     return (tb.millitm + 1000 * tb.time);
 #else
-    time_t myclock = get_start_time((time_t *) NULL);
+    time_t myclock = get_start_time();
     struct tm *tmptr ;
     if (utc_option) {
         tmptr = gmtime(&myclock);

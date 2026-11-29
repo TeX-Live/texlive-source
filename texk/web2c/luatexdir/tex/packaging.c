@@ -1062,7 +1062,15 @@ halfword filtered_hpack(halfword p, halfword qt, scaled w, int m, int grp, int p
         q = vlink(p);
     } else {
         new_hyphenation(p, qt);
-        /*tex We don't care about the tail in this case. */
+        /*Old comment: We don't care about the tail in this case. */
+        /*tex
+        Location 2. The "hyphenate" callback can add "dicretionary node," so now we need to
+        make sure everything is in order. 
+        We have to  slide the list and pay a small price in performance.
+        Fingers crossed that the header is still valid... Users can do unexpected things.
+	*/
+        qt = fix_node_list(p);
+        /* */
         (void) new_ligkern(p, qt);
         q = vlink(p);
         /*tex Maybe here: |alink(p) = null|. */

@@ -1,0 +1,10 @@
+#!/bin/bash
+
+/media/storage/opt/wasi/wasmtime-v50.0.1-x86_64-linux/wasmtime run \
+        --dir='/' \
+        --argv0 /opt/luatex/tex-2026/bin/wasi/luahbtex.wasm --  \
+        /opt/luatex/tex-2026/bin/wasi/luahbtex.wasm  \
+        -ini \
+        -output-directory="$(pwd)" \
+        --jobname=lualatex \
+        lualatex.ini

@@ -33,8 +33,10 @@
 #include <utype.h>
 #include <unistd.h>
 #include <locale.h>
-#ifndef _WIN32
+#ifndef _WIN32 
+#ifndef _WASI_LUATEX
 # include <pwd.h>
+#endif
 #endif
 #include <stdarg.h>
 #include <time.h>

@@ -99,7 +99,7 @@
  * gettimeofday() for win32 is using an alternative definition
  */
 
-#if (! defined(_WIN32)) && (! defined(__SUNOS__))
+#if (! defined(_WIN32)) && (! defined(__SUNOS__)) && (! defined(_WASI_LUATEX))
 #  include <sys/time.h>         /* gettimeofday() */
 #  include <sys/times.h>        /* times() */
 #  include <sys/wait.h>
@@ -896,7 +896,7 @@ static int ex_uname(lua_State * L)
 }
 
 
-#if (! defined (_WIN32))  && (! defined (__SUNOS__))
+#if (! defined (_WIN32))  && (! defined (__SUNOS__))  && (! defined(_WASI_LUATEX))
 static int os_times(lua_State * L)
 {
     struct tms r;
@@ -1250,7 +1250,7 @@ void open_oslibext(lua_State * L)
     lua_setfield(L, -2, "name");
     lua_pushcfunction(L, ex_uname);
     lua_setfield(L, -2, "uname");
-#if (! defined (_WIN32))  && (! defined (__SUNOS__))
+#if (! defined (_WIN32))  && (! defined (__SUNOS__)) && (! defined(_WASI_LUATEX))
     lua_pushcfunction(L, os_times);
     lua_setfield(L, -2, "times");
 #endif

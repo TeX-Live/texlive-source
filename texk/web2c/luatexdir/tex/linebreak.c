@@ -107,6 +107,13 @@ void line_break(boolean d, int line_break_context)
     alink(temp_head) = null;
     vlink(temp_head) = vlink(cur_list.head_field);
     new_hyphenation(temp_head, cur_list.tail_field);
+    /*tex Location 1. The "hyphenate" callback can add "dicretionary node," so now we need to
+        make sure everything is in order. 
+	We have to  slide the list and pay a small price in performance.
+        Fingers crossed that the header is still valid... Users can do unexpected things.
+    */
+    cur_list.tail_field = fix_node_list(temp_head);
+    /* */    
     cur_list.tail_field = new_ligkern(temp_head, cur_list.tail_field);
     if (is_char_node(cur_list.tail_field)) {
         tail_append(new_penalty(inf_penalty,line_penalty));

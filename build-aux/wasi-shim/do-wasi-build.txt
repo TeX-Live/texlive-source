@@ -1,0 +1,115 @@
+#!/bin/bash
+
+set -euo pipefail
+
+SCRIPT_DIR="$( cd "$( dirname "${BASH_SOURCE[0]}" )" &> /dev/null && pwd )"
+
+WASI_VER="34.0"
+export WASI_SDK_HOME="/media/storage/opt/wasi/wasi-sdk-${WASI_VER}-x86_64-linux"
+export PATH="$WASI_SDK_HOME/bin:$PATH"
+export PATH="${SCRIPT_DIR}/extrabin:${PATH}"
+
+## wasm runtime wasmtime 
+export PATH="/media/storage/opt/wasi/wasmtime-v50.0.1-x86_64-linux:$PATH"
+
+
+
+export CONFIG_SITE="$SCRIPT_DIR/source/build-aux/wasi-shim/wasi-config.site"
+
+# 2. Register wasm-wrapper as the target test executor/simulator for 'make check' 
+# (Many complex Autotools projects look for variables like SIMULATOR, TEST_RUNNER, or LOG_COMPILER)
+export WASM_LOG_COMPILER="wasm-wrapper"
+export TEST_EXTENSIONS=".wasm"
+
+
+# Force Pure LLVM Toolchain Overrides
+export CC="$WASI_SDK_HOME/bin/clang"
+export CXX="$WASI_SDK_HOME/bin/clang++"
+export AR="$WASI_SDK_HOME/bin/llvm-ar"
+export RANLIB="$WASI_SDK_HOME/bin/llvm-ranlib"
+export NM="$WASI_SDK_HOME/bin/llvm-nm"
+export STRIP="$WASI_SDK_HOME/bin/llvm-strip"
+export LD="$WASI_SDK_HOME/bin/wasm-ld"
+
+
+TAG="build-wasi-${WASI_VER}"
+TAG_SHIM="${TAG}-wasi-shim"
+
+
+
+SYSROOT_PATH="$WASI_SDK_HOME/share/wasi-sysroot"
+SHIM_DIR="${SCRIPT_DIR}/source/build-aux/wasi-shim"
+SHIM_BUILD_DIR="${SCRIPT_DIR}/${TAG_SHIM}"
+UNWIND_DIR="${SYSROOT_PATH}/lib/wasm32-wasip1/eh"
+
+
+export CPPFLAGS="\
+-D_WASI_LUATEX \
+-D_GNU_SOURCE \
+-D_WASI_EMULATED_GETPID \
+-D_WASI_EMULATED_MMAN \
+-D_WASI_EMULATED_PROCESS_CLOCKS \
+-D_WASI_EMULATED_SIGNAL \
+-DWASI_SHIM_NO_SYSTEM_NETDB \
+-DWASI_SHIM_NO_SYSTEM_NET_IF \
+-DHAVE_MKSTEMP \
+-DWASI_SHIM_ENABLE_STAT_WRAPPERS \
+-ULUA_USE_POSIX \
+-I${SCRIPT_DIR}/source/build-aux/wasi-shim \
+-I${SHIM_DIR}"
+
+export CFLAGS="\
+--target=wasm32-wasip1 \
+--sysroot=${SYSROOT_PATH} \
+-O2 \
+-mllvm -wasm-enable-sjlj \
+-mllvm -wasm-use-legacy-eh=false \
+-include ${SHIM_DIR}/wasi_compat.h"
+
+export CXXFLAGS="\
+--target=wasm32-wasip1 \
+--sysroot=${SYSROOT_PATH} \
+-O2 \
+-fwasm-exceptions \
+-mllvm -wasm-enable-sjlj \
+-mllvm -wasm-use-legacy-eh=false"
+
+
+
+export LDFLAGS="\
+--target=wasm32-wasip1 \
+--sysroot=${SYSROOT_PATH} \
+-fwasm-exceptions \
+-Wl,--wrap=stat \
+-Wl,--wrap=lstat \
+-Wl,--wrap=fstat \
+-Wl,--wrap=fstatat \
+-Wl,--initial-memory=134217728 \
+-Wl,--max-memory=2147483648 \
+-Wl,-z,stack-size=8388608 \
+-L${SHIM_BUILD_DIR} \
+-L${UNWIND_DIR}"
+
+export LIBS="\
+-ldl \
+-lwasi_compat \
+-lwasi-emulated-getpid \
+-lwasi-emulated-mman \
+-lwasi-emulated-process-clocks \
+-lwasi-emulated-signal \
+-lsetjmp \
+-lunwind \
+-lc"
+
+
+rm -r "${TAG_SHIM}"
+mkdir -p "${TAG_SHIM}"
+pushd "${TAG_SHIM}"
+export WASI_SHIM_SRC_DIR=../source/build-aux/wasi-shim
+cp -v ../source/build-aux/wasi-shim/Makefile .
+make V=1 CFLAGS='-O2'
+popd
+
+wasm_runtime="/media/storage/opt/wasi/wasmtime-v50.0.1-x86_64-linux/wasmtime"
+
+./build.sh --nojithb --nojit --luahb --lua53 --host=wasm32-unknown-wasip1 --build=x86_64-linux-gnu --wasi --runtime="$wasm_runtime" --buildtag=${TAG}-O2 2>&1 | tee out-${TAG}-O2-linux

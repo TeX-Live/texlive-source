@@ -1,0 +1,17 @@
+#!/bin/bash
+
+##
+## assuming lualatex.fmt in the same folder of the script
+##
+/media/storage/opt/wasi/wasmtime-v50.0.1-x86_64-linux/wasmtime run \
+        --dir='/' \
+        --argv0 /opt/luatex/tex-2026/bin/wasi/luahbtex.wasm \
+        --env HOME=/opt/luatex/tex-2026/user/ \
+        --env TEXMFCACHE=/opt/luatex/tex-2026/texmf-var \
+        --env TMPDIR=/tmp \
+        --env PATH=/opt/luatex/tex-2026/bin/wasi \
+        -- \
+        /opt/luatex/tex-2026/bin/wasi/luahbtex.wasm  \
+        --output-format=pdf -fmt $(realpath lualatex.fmt) \
+        -output-directory="$(pwd)" \
+        "$1"

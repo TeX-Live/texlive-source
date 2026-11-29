@@ -1,0 +1,12 @@
+ac_cv_func_fork=no
+ac_cv_func_vfork=no
+ac_cv_func_working_fork=no
+ac_cv_func_working_vfork=no
+X_ac_cv_func_putenv=yes
+ac_cv_sizeof_long_long=8
+ac_cv_sizeof_long=4
+ac_cv_sizeof_int=4
+ac_cv_sizeof_short=2
+ac_cv_sizeof_void_p=4
+ac_cv_C_BIGENDIAN=no
+ac_cv_exeext=.wasm

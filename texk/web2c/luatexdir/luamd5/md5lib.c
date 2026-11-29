@@ -114,7 +114,7 @@ static void decodestream (lua_State *L, const char *cypher, size_t lcypher,
 *  @return  The cyphertext (as a binary string).
 */
 
-static int crypt (lua_State *L) {
+static int lua_crypt (lua_State *L) {
     size_t lmsg;
     const char *msg = luaL_checklstring(L, 1, &lmsg);
     size_t lseed;
@@ -182,7 +182,7 @@ static int pdfelib_md_5(lua_State * L)
 static struct luaL_Reg md5lib[] = {
     { "sum",     lmd5},
     { "exor",    ex_or},
-    { "crypt",   crypt},
+    { "crypt",   lua_crypt},
     { "decrypt", decrypt},
     { NULL,      NULL}
 };
