@@ -1,7 +1,7 @@
 #!/usr/bin/env perl
 ################################################################################
 # texlogfilter - filter latex engines output or log file
-# Julien Labbé, 2021-2024
+# Julien Labbé, 2021-2026
 #
 # This work may be distributed and/or modified under the conditions of the LaTeX
 # Project Public License, either version 1.3 of this license or (at your option)
@@ -13,28 +13,27 @@
 use strict;
 use warnings;
 use Getopt::Long;
-use Term::ANSIColor;
-
-my $name = "texlogfilter";
-my $version = "1.4";
+use Pod::Usage;
+use Term::ANSIColor qw(:DEFAULT colorvalid);
 
 # options
 my @userfilters;
-my $showhelp = 0;
-my $showversion = 0;
-my $showrefmsg = 1;
-my $showboxmsg = 1;
-my $showinfomsg = 0;
-my $showskips = 0;
-my $skipmarker = "...";
-my $extpattern = "tex|sty|cls|bib|fd|bst|bbx|cbx|def|clo";
-my $fulllog = 0;
+my $showhelp      = 0;
+my $showman       = 0;
+my $showversion   = 0;
+my $showrefmsg    = 1;
+my $showboxmsg    = 1;
+my $showinfomsg   = 0;
+my $showskips     = 0;
+my $skipmarker    = "...";
+my $extpattern    = "tex|sty|cls|bib|fd|bst|bbx|cbx|def|clo";
+my $fulllog       = 0;
 my $printfilename = -1; # -1: value not modified by options
-my $errcolor = "red";
-my $wrncolor = "yellow";
-my $infcolor = "blue";
-my $skpcolor = "bright_black";
-my $usrcolor = "reset";
+my $errcolor      = "red";
+my $wrncolor      = "yellow";
+my $infcolor      = "blue";
+my $skpcolor      = "bright_black";
+my $usrcolor      = "reset";
 
 GetOptions ("box!"              => \$showboxmsg,    # show box warnings
             "ref!"              => \$showrefmsg,    # show reference and citation warnings
@@ -51,71 +50,29 @@ GetOptions ("box!"              => \$showboxmsg,    # show box warnings
             "filename!"         => \$printfilename, # print current file name
             "full-log!"         => \$fulllog,       # show full log (don't filter - only colorize latex engine output)
             "help"              => \$showhelp,
-            "version"           => \$showversion);
+            "manual"            => \$showman,
+            "version"           => \$showversion)
+    or die "Try --help.\n";
 
 if ($printfilename == -1 && $fulllog) { $printfilename = 0; } # don't show filename for full log, if not explicitly required
+
+# validate colors
+for my $c ($errcolor, $wrncolor, $infcolor, $skpcolor, $usrcolor) {
+    colorvalid($c) or die "Invalid color: '$c'\n";
+}
 
 # counters
 my $nerr = 0;
 my $nwrn = 0;
 
 # iteration state
-my $nextlines = 0;
+my $nextlines      = 0;
 my $currentpackage = "";
-my $currentfile = "";
-my $lastfile = "";
-my $samecontext = -1;   # expected values: 0 (continuing previous line) / 1 (lines skipped) / -1 (initial value)
+my $currentfile    = "";
+my $lastfile       = "";
+my $samecontext    = -1;   # expected values: 0 (continuing previous line) / 1 (lines skipped) / -1 (initial value)
 
 # functions
-
-sub print_help {
-    # print usage
-    print <<EOT;
-Usage: $name [options] file.log
-
-Filter latex engines output or log file. log is latex, pdflatex, lualatex or
-xelatex output or log file.
-
-Without input file, standard input is used. Use on latex engine output with:
-    latex file.tex < /dev/null | $name
-
-Options:
- --help                 : print this help and exit
- --version              : print version and exit
-
- --box                  : show box warnings
- --no-box               : mask box warnings
-
- --ref                  : show reference/citation warnings
- --no-ref               : mask reference/citation warnings
-
- --info                 : show latex info messages
- --no-info              : mask latex info messages
-
- --filename             : print current file name
- --no-filename          : do not print current file name
- --files-ext=string     : regex pattern used to match files extension (default: $extpattern)
-
- --skips                : indicate skipped lines
- --no-skips             : mask skipped lines
- --skip-marker=string   : marker used to indicate skipped lines (defaut: $skipmarker)
-
- --add-filter=string    : add user filter pattern (as perl regular expression)
-
- --full-log             : show full log (don't filter - only colorize latex engine output)
-
- --errors-color=string
- --warnings-color=string
- --infos-color=string
- --skips-color=string
- --user-color=string    : colors used for errors, warnings, informations and skipped lines
-EOT
-}
-
-sub print_version {
-    # print version
-    print $version,"\n";
-}
 
 sub print_filename {
     # print current file name if new
@@ -171,19 +128,17 @@ sub handle_info {
 }
 
 # print help
-if ( $showhelp ) {
-  print_help();
-  exit(0);
-}
+pod2usage(-verbose => 1, -exitval => 0) if $showhelp;
+
+# print manual
+pod2usage(-verbose => 2, -exitval => 0, -noperldoc => 1) if $showman;
 
 # print version
-if ( $showversion ) {
-  print_version();
-  exit(0);
-}
+pod2usage(-verbose => 99, -exitval => 0, -sections => ["VERSION"])
+    if $showversion;
 
 # main loop
-while (<>) {
+while ( <<>> ) {
 
     # assume currentfile is given in the last open parenthesis
     # (works badly for packages)
@@ -193,7 +148,7 @@ while (<>) {
     # try to show usefull lines following some warnings or errors (starting with
     # whitespaces or package name)
     if ($currentpackage ne ""){
-        if (/^(\s{2}|\($currentpackage\))/){$nextlines = 1;}
+        if (/^(\s{2}|\(\Q$currentpackage\E\))/){$nextlines = 1;}
         else {$currentpackage = ""; }
     }
 
@@ -241,7 +196,8 @@ while (<>) {
         # if not, skip line
         if (! $usrmatch){
             $samecontext=0;
-            if ($fulllog ){ print color("reset"), $line, ; }
+            print color("reset");
+            if ($fulllog ){ print $line, ; }
         }
     }
 }
@@ -257,17 +213,15 @@ __END__
 
 =encoding utf8
 
-=head1 texlogfilter
-
-=head2 NAME
+=head1 NAME
 
 texlogfilter - filter latex engines output or log file
 
-=head2 SYNOPSIS
+=head1 SYNOPSIS
 
     texlogfilter [options] file.log
 
-=head2 DESCRIPTION
+=head1 DESCRIPTION
 
 Filter latex engines output or log file. For latex, pdflatex, lualatex or
 xelatex output or log file.
@@ -276,9 +230,10 @@ Without input file, standard input is used.  Use on latex engine output with:
 
     latex file.tex < /dev/null | texlogfilter
 
-=head2 OPTIONS
+=head1 OPTIONS
 
     --help                 : print this help and exit
+    --manual               : print the manual and exit
     --version              : print version and exit
 
     --box                  : show box warnings
@@ -292,42 +247,55 @@ Without input file, standard input is used.  Use on latex engine output with:
 
     --filename             : print current file name
     --no-filename          : do not print current file name
-    --files-ext=string     : regex pattern used to match files extension (default: tex|sty|cls|bib)
+    --files-ext=string     : regex pattern used to match files extension
+                             (default: tex|sty|cls|bib|fd|bst|bbx|cbx|def|clo)
 
     --skips                : indicate skipped lines
     --no-skips             : mask skipped lines
-    --skip-marker=string   : marker used to indicate skipped lines (defaut: ...)
+    --skip-marker=string   : marker used to indicate skipped lines
+                             (default: ...)
 
-    --add-filter=string    : add user filter pattern (as perl regular expression)
+    --add-filter=string    : add user filter pattern (as perl regular
+                             expression)
 
-    --full-log             : show full log (don't filter - only colorize latex engine output)
+    --full-log             : show full log (don't filter - only colorize
+                             latex engine output)
 
     --errors-color=string
     --warnings-color=string
     --infos-color=string
     --skips-color=string
-    --user-color=string    : colors used for errors, warnings, informations and skipped lines
+    --user-color=string    : colors used for errors, warnings, informations
+                             and skipped lines
 
-=head2 ALTERNATIVES
+=head1 ALTERNATIVES
 
 =over
 
-=item * B<texlog-extract> : L<https://www.ctan.org/pkg/texlog-extract>
+=item * B<texlog-extract>: L<https://www.ctan.org/pkg/texlog-extract>
 
-=item * B<texloganalyser> : L<https://www.ctan.org/pkg/texloganalyser>
+=item * B<texloganalyser>: L<https://www.ctan.org/pkg/texloganalyser>
 
-=item * B<texlogsieve> : L<https://ctan.org/pkg/texlogsieve>
+=item * B<texlogsieve>: L<https://ctan.org/pkg/texlogsieve>
+
+=item * B<texfot>: L<https://ctan.org/pkg/texfot>
 
 =back
 
-=head2 AUTHOR
+=head1 AUTHOR
 
-Written by Julien Labbé.
+Written by Julien Labbé
+
+=over
+
+L<https://github.com/julienlabbe/latex-packages>.
+
+=back
 
 Inspired from a script given by Martin Scharrer on Stack Exchange network (see
 L<https://tex.stackexchange.com/a/10564>).
 
-=head2 LICENCE
+=head1 LICENCE
 
 This work may be distributed and/or modified under the conditions of the LaTeX
 Project Public License, either version 1.3 of this license or (at your option)
@@ -335,15 +303,19 @@ any later version. The latest version of this license is in
 L<http://www.latex-project.org/lppl.txt> and version 1.3 or later is part of all
 distributions of LaTeX version 2005/12/01 or later.
 
-=head2 VERSION
+=head1 VERSION
 
-1.3.1
+1.5
 
-=head2 HISTORY
+=head1 HISTORY
 
 =over
 
-=item * 2024, June, versions 1.4: add warning patterns.
+=item * 2026, November, version 1.5: rewrite documentation with Pod::Usage;
+add --manual option; improve script security (exit for unknown option, validate
+colors, escape package names in regex, use safe file operator).
+
+=item * 2024, June, version 1.4: add warning patterns.
 
 =item * 2024, February, versions 1.3 and 1.3.1: better detect the current file name.
 
@@ -358,9 +330,13 @@ package and class names with hyphen; add info and warning patterns for fonts.
 
 =cut
 
-=head2 DOCUMENTATION
+=head1 BUG TRACKER
 
-The documentation is integrated, writtent in Plain Old Documentation (POD)
+L<https://github.com/julienlabbe/latex-packages/issues>
+
+=head1 DOCUMENTATION
+
+The documentation is integrated, written in Plain Old Documentation (POD)
 format. Exported versions are available, in the following files:
 
 =over

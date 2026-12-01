@@ -1,5 +1,5 @@
 #!/usr/bin/env perl
-# $Id: tlmgr.pl 80687 2026-10-18 11:24:31Z mseven $
+# $Id: tlmgr.pl 81354 2026-11-30 06:57:08Z mseven $
 # Copyright 2008-2026 Norbert Preining
 # This file is licensed under the GNU General Public License version 2
 # or any later version.
@@ -8,8 +8,8 @@
 
 use strict; use warnings;
 
-my $svnrev = '$Revision: 80687 $';
-my $datrev = '$Date: 2026-10-18 13:24:31 +0200 (Sun, 18 Oct 2026) $';
+my $svnrev = '$Revision: 81354 $';
+my $datrev = '$Date: 2026-11-30 07:57:08 +0100 (Mon, 30 Nov 2026) $';
 my $tlmgrrevision;
 my $tlmgrversion;
 my $prg;
@@ -1006,7 +1006,7 @@ sub handle_execute_actions {
       # here we check whether an engine is updated
       my %foo = %{$::execute_actions{'enable'}{'formats'}{$m}};
       if (!defined($foo{'name'}) || !defined($foo{'engine'})) {
-        tlwarn("$prg: Very strange error, please report ", %foo);
+        tlwarn("$prg: Very strange error, please report to <tex-live\@tug.org> ", %foo);
       } else {
         $format_to_engine{$m} = $foo{'engine'};
         if ($foo{'name'} eq $foo{'engine'}) {
@@ -3428,7 +3428,7 @@ sub action_update {
         my %servers = repository_to_array($location);
         my $servers = join("\n ", values(%servers));
         tlwarn("$prg: inconsistency on (one of) the server(s): $servers\n");
-        tlwarn("$prg: tlp for package $pkg cannot be found, please report.\n");
+        tlwarn("$prg: tlp for package $pkg cannot be found, please report to <tex-live\@tug.org>.\n");
         $ret |= $F_WARNING;
         next;
       }
@@ -6901,7 +6901,7 @@ sub action_shell {
         my $guarantee = shift @_;
         @guarantee = @$guarantee;
       } elsif ($arg =~ m/^-/) {
-        print "ERROR unsupported prompt command, please report: $arg!\n";
+        print "ERROR unsupported prompt command, please report to <tex-live\@tug.org>: $arg!\n";
       } else {
         # only do allow for prompt rewriting in case of ! machine readable!
         if (!$::machinereadable) {
@@ -10839,7 +10839,7 @@ This script and its documentation were written for the TeX Live
 distribution (L<https://tug.org/texlive>) and both are licensed under the
 GNU General Public License Version 2 or later.
 
-$Id: tlmgr.pl 80687 2026-10-18 11:24:31Z mseven $
+$Id: tlmgr.pl 81354 2026-11-30 06:57:08Z mseven $
 =cut
 
 # test HTML version: pod2html --cachedir=/tmp tlmgr.pl >/tmp/tlmgr.html
