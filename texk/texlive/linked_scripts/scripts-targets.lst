@@ -69,11 +69,9 @@ texmf-dist/scripts/clojure-pamphlet/pamphletangler pamphletangler
 texmf-dist/scripts/cluttex/cluttex.lua cluttex
 texmf-dist/scripts/context/perl/mptopdf.pl mptopdf
 texmf-dist/scripts/convbkmk/convbkmk.rb convbkmk
+texmf-dist/scripts/crossrefware/addbibinfo.pl addbibinfo
 texmf-dist/scripts/crossrefware/bbl2bib.pl bbl2bib
-texmf-dist/scripts/crossrefware/bibdoiadd.pl bibdoiadd
-texmf-dist/scripts/crossrefware/bibmradd.pl bibmradd
 texmf-dist/scripts/crossrefware/biburl2doi.pl biburl2doi
-texmf-dist/scripts/crossrefware/bibzbladd.pl bibzbladd
 texmf-dist/scripts/crossrefware/ltx2crossrefxml.pl ltx2crossrefxml
 texmf-dist/scripts/ctan-o-mat/ctan-o-mat.pl ctan-o-mat
 texmf-dist/scripts/ctanify/ctanify ctanify
@@ -221,6 +219,9 @@ texmf-dist/scripts/vpe/vpe.pl vpe
 texmf-dist/scripts/webquiz/webquiz.py webquiz
 texmf-dist/scripts/xindex/xindex.lua xindex
 texmf-dist/scripts/yplan/yplan yplan
+addbibinfo bibdoiadd
+addbibinfo bibmradd
+addbibinfo bibzbladd
 allcm allec
 cluttex clxelatex
 cluttex cllualatex
