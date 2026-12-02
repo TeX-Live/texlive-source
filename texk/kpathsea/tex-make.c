@@ -28,7 +28,7 @@
 #include <kpathsea/tex-make.h>
 #include <kpathsea/variable.h>
 
-#if !defined (AMIGA) && !(defined (MSDOS) && !defined(__DJGPP__)) && !defined (WIN32)
+#if !defined (AMIGA) && !(defined (MSDOS) && !defined(__DJGPP__)) && !defined (WIN32) && !defined(_WASI_LUATEX)
 #include <sys/wait.h>
 #endif
 

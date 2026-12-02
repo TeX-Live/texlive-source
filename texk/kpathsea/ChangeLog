@@ -1,3 +1,10 @@
+2026-12-02 Luigi Scarso <luigi.scarso@gmail.com>
+
+	* tex-make.c: Added the condition !defined(_WASI_LUATEX)
+	before #include <sys/wait.h>
+	to compile luatex /luahbtex with target=wasm32-wasip1.
+	See source/build-aux/wasi-shim/README.txt .
+	
 2026-11-22  Karl Berry  <karl@freefriends.org>
 
 	* pathsearch.c (path_search): save and restore kpse->path around
