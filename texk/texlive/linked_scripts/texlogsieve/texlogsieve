@@ -772,6 +772,18 @@ function initializeGlobals()
   -- Did we detect any error messages?
   ERRORS_DETECTED = false
 
+  -- Did we detect relevant problems (undefined citations/references,
+  -- multiply-defined labels, missing chars)?
+  DEFECTS = false
+
+  -- Did we detect minor problems (under/overfull boxes, unused labels)?
+  MINOR_DEFECTS = false
+
+  -- Did we find messages with these priority levels?
+  HAS_WARNING  = false
+  HAS_CRITICAL = false
+  HAS_UNKNOWN  = false
+
   -- detectEngine() may set one of these to true
   LUATEX = false
   XETEX = false
@@ -994,7 +1006,7 @@ Options:
   --version                              print program version]]
 
 versionmsg = [[
-texlogsieve 1.6.2
+texlogsieve 1.7.0
 Copyright (C) 2021-2026 Nelson Lago <lago@ime.usp.br>
 License GPLv3+: GNU GPL version 3 or later <https://gnu.org/licenses/gpl.html>.
 This is free software: you are free to change and redistribute it.
@@ -1340,7 +1352,7 @@ function processCommandLine(args)
           logfile = io.open(filename, "r")
           if logfile ~= nil then break end
       end
-      assert(logfile ~= nil)
+      assert(logfile ~= nil, vars.filename .. ": No such file or directory")
       readFls(filename)
   end
 
@@ -1526,6 +1538,17 @@ outputCoroutine = coroutine.create(
           msg = coroutine.yield()
       end
       finishProcessingMessages()
+
+      status = 0
+      if PARSE_ERROR        then status = 1 end
+      if ERRORS_DETECTED    then status = status + 2 end
+      if SHOULD_RERUN_LATEX then status = status + 4 end
+      if HAS_UNKNOWN        then status = status + 8 end
+      if HAS_CRITICAL       then status = status + 16 end
+      if HAS_WARNING        then status = status + 32 end
+      if DEFECTS            then status = status + 64 end
+      if MINOR_DEFECTS      then status = status + 128 end
+      os.exit(status, true)
   end
 )
 
@@ -1693,6 +1716,9 @@ function processMessage(msg)
   SHOULD_RERUN_LATEX = SHOULD_RERUN_LATEX or msg:checkMatch(msg.rerunMessages)
 
   adjustSeverity(msg)
+
+  -- after adjustSeverity()
+  msg:checkWarnings()
 
   if TIPS then addTip(msg) end
 
@@ -4911,6 +4937,13 @@ end
 
 Message.severity = UNKNOWN
 
+function Message:checkWarnings()
+  if self:toString(false) == "" then return end
+  if self.severity == WARNING  then HAS_WARNING  = true end
+  if self.severity == CRITICAL then HAS_CRITICAL = true end
+  if self.severity == UNKNOWN  then HAS_UNKNOWN  = true end
+end
+
 function Message:toString(bypassMostFilters)
 
     -- We do not want to exclude these in the summaries
@@ -5632,6 +5665,13 @@ function underOverMessage:toSummary()
     underOverSummary:add(self)
 end
 
+function underOverMessage:checkWarnings()
+  if self.severity == CRITICAL then
+      DEFECTS = true
+  else
+      MINOR_DEFECTS = true
+  end
+end
 
 missingCharMessage = Message:new()
 
@@ -5654,6 +5694,9 @@ function missingCharMessage:toSummary()
   missingCharSummary:add(self)
 end
 
+function missingCharMessage:checkWarnings()
+  DEFECTS = true
+end
 
 citationMessage = Message:new()
 
@@ -5663,6 +5706,10 @@ end
 
 function citationMessage:toSummary()
   citationsSummary:add(self)
+end
+
+function citationMessage:checkWarnings()
+  DEFECTS = true
 end
 
 referenceMessage = citationMessage:new()
@@ -5683,6 +5730,10 @@ function unusedLabelMessage:toSummary()
   unusedLabelsSummary:add(self)
 end
 
+function unusedLabelMessage:checkWarnings()
+  MINOR_DEFECTS = true
+end
+
 extraFilesMessage = Message:new()
 extraFilesMessage.severity = DEBUG
 
@@ -5697,7 +5748,7 @@ end
 --[[ ##################################################################### ]]--
 
 -- A Summary handles a class of messages (for example, undefined citations).
--- Some of these messages may be repeated (such as one specicic undefined
+-- Some of these messages may be repeated (such as one specific undefined
 -- citation that appears multiple times). We want to mention each repeated
 -- group as a single item ("citation blah undefined in pages X, Y, and Z").
 -- Therefore, we make self.messages a list of lists: Each "sub-list" holds
