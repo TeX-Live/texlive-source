@@ -1,3 +1,8 @@
+2026-12-06  Jerome Laurens <jerome.laurens@ube.fr>
+
+	* synctex_parser.c: Fix an overflow on windows where
+  long and int are the same size.
+
 2026-11-10  Karl Berry  <karl@freefriends.org>
 
 	* synctex_parser.c (__synctex_parse_sfi): comment out
