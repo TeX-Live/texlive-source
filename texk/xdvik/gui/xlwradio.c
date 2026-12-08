@@ -410,7 +410,7 @@ RadioExpose (Widget w,
 	XCopyPlane(dpy, left_bitmap, win, gc,
 		   0,0, rw->label.lbm_width, rw->label.lbm_height,
 		   (int) rw->label.internal_width*2 + bs(rw),
-		   (int) rw->label.internal_height + rw->label.lbm_y,
+		   ((int) rw->core.height - (int) rw->label.lbm_height) / 2,
 		   1UL);
     }
     DrawDiamond(w);

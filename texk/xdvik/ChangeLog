@@ -1,3 +1,11 @@
+2026-12-07  Norbert Preining  <norbert@preining.info>
+
+	* gui/xlwradio.c (RadioExpose): compute the left bitmap y
+	position from core.height instead of label.lbm_y, which was
+	removed from libXaw's private LabelPart (upstream commit
+	780d9d07, Sept. 2026; first shipped in XQuartz 2.8.7).
+	Report from Bruno Voisin, tlbuild, 7 Dec 2026.
+
 2026-11-19  Karl Berry  <karl@freefriends.org>
 
 	* xdvi.desktop (Icon): add, setting to x-office-document,
