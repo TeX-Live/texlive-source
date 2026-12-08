@@ -238,12 +238,30 @@
 @s word_file int
 @s int8_t int
 @s uint8_t int
-@s UTF_code int
-@s UTF8_code int
 @s int16_t int
 @s uint16_t int
 @s int32_t int
 @s uint32_t int
+@s UTF_code int
+@s UTF8_code int
+@s hb_buffer_t int
+@s hb_codepoint_t int
+@s hb_face_t int
+@s hb_feature_t int
+@s hb_font_t int
+@s hb_glyph_extents_t int
+@s hb_glyph_info_t int
+@s hb_glyph_position_t int
+@s hb_language_t int
+@s hb_ot_math_glyph_part_t int
+@s hb_ot_math_glyph_variant_t int
+@s hb_position_t int
+@s hb_script_t int
+@s hb_segment_properties_t int
+@s hb_set_t int
+@s hb_subset_input_t int
+@s hb_tag_t int
+@s hb_unicode_funcs_t int
 @s halfword int
 @s nonnegative_integer int
 @s small_number int
@@ -455,7 +473,7 @@ portions of the program.
 
 The program starts with inserting header files and occasionally a function
 must be placed before declaring \TeX's macros, because the function
-uses identifiers that \TeX will declare as macros.
+uses identifiers that \TeX\ will declare as macros.
 
 @p @<Header files and early function declarations@>@;
 @h
@@ -2837,7 +2855,7 @@ dimensions are identical for typesetting purposes. (See the \MF\ manual.)
 Such an extension of \TeX\ would not be difficult; further details are
 left to the reader.
 
-In order to make sure that the |character| code fits in a quarterword,
+In order to ensure that the |character| code fits in a quarterword,
 \TeX\ adds the quantity |min_quarterword| to the actual code.
 
 Character nodes appear only in horizontal lists, never in vertical lists.
@@ -4807,7 +4825,7 @@ registers.
 @d utf_cat_code_base utf_first_base /*0x110000 command codes (the ``catcodes'')*/
 @d utf_sf_code_base (utf_cat_code_base+utf_base_skip) /*0x110000 spacefactor mappings*/
 @d utf_del_code_num_base (utf_sf_code_base+utf_base_skip) /*0x110000 delimiter mappings*/
-@d utf_del_code_base  (utf_del_code_num_base+1) 
+@d utf_del_code_base  (utf_del_code_num_base+1)
 @d utf_math_code_base (utf_del_code_num_base+utf_base_skip)
 @d utf_math_codenum_base (utf_math_code_base+utf_base_skip) /*0x110000 mathcodenum mappings*/
 @d utf_lc_code_base (utf_math_codenum_base+utf_base_skip) /*0x110000 lowercase mappings*/
@@ -8897,7 +8915,7 @@ if (m>=utf_first_base)
 else if (cur_val>0xFF)
    c=utf_lookup(utf_raise_base(m),cur_val);
 else if (m < math_code_base) c=equiv(m+cur_val);
-else c = eqtb[m+cur_val].i;  
+else c = eqtb[m+cur_val].i;
 
 if (m==math_code_base)
   c=Umath_to_math(c);
@@ -8912,12 +8930,12 @@ else if (m==del_code_base)
 else if (m==utf_del_code_num_base || m==utf_del_code_base)
 { if (c>=0 && !(c & Udelcode_flag))
   {
-#if 1 /*XeTeX has no warning here*/  
+#if 1 /*XeTeX has no warning here*/
     print_nl("Warning: Using \\Udelcodenum to retrieve \\delcodenum value.");
     print_int(c);print_ln();
 #endif
   }
-  c=c&~Udelcode_flag;  
+  c=c&~Udelcode_flag;
 }
 scanned_result(c,int_val);
 }
@@ -12105,7 +12123,7 @@ static int @!dead_cycles=0; /*recent outputs that didn't ship anything out*/
 static bool @!doing_leaders=0; /*are we inside a leader box?*/
 
 @ @p
-@t\4@>@<Declare procedures needed in |ship_out|@>@t@>@/
+@<Declare procedures needed in |ship_out|@>@t@>@;
 static void ship_out(pointer @!p) /*output the box |p|*/
 {@+
 execute_output(p);
@@ -13686,7 +13704,7 @@ static void make_radical(pointer @!q)
 {@+
 pointer @!x, @!y; /*temporary registers for box construction*/
 internal_font_number @!f; /*its font*/
-scaled rule_thickness; 
+scaled rule_thickness;
 scaled @!delta, @!clr; /*dimensions involved in the calculation*/
 f=fam_fnt(small_fam(left_delimiter(q)) + cur_size);
 if (IS_X_FONT(f))
@@ -13773,7 +13791,7 @@ if (IS_X_FONT(f))
     s_a=x_char_sweet_spot(f,c);
 }
 else
-{ @<Switch to a larger accent if available and appropriate@>; 
+{ @<Switch to a larger accent if available and appropriate@>;
 }
 if (subtype(q)&bottom_acc)
   delta=0;
@@ -13782,7 +13800,7 @@ else delta= x_height(f);
 if ((math_type(supscr(q))!=empty)||(math_type(subscr(q))!=empty))
   if (math_type(nucleus(q))==math_char)
     @<Swap the subscript and superscript into box |x|@>;
-if (y==null)  
+if (y==null)
   y=char_box(f, c);
 if (s_a==unknown_dimen) s_a=half(width(y));
 shift_amount(y)=s_b +s -s_a;
@@ -13791,7 +13809,7 @@ if (subtype(q)&bottom_acc)
 { p=new_kern(default_rule_thickness);
   link(x)=p; link(p)=y; y=vpack(x,natural); shift_amount(y)=height(y)-h; }
 else
-{ p=new_kern(-delta);link(p)=x;link(y)=p; 
+{ p=new_kern(-delta);link(p)=x;link(y)=p;
   y=vpack(y, natural);
   if (height(y) < h) @<Make the height of box |y| equal to |h|@>;
 }
@@ -13826,7 +13844,7 @@ its skew.
 s=0;
 p=q;
 if (math_type(nucleus(p))==math_char)
-{@+  
+{@+
 restart:
   fetch(nucleus(p));
   if (IS_X_FONT(cur_f))
@@ -13913,7 +13931,7 @@ clearance, called |clr| in the following program. The difference between
 if (IS_X_FONT(cur_f))
 { if (cur_style < text_style)
     clr=HB_TO_SCALED(hb_ot_math_get_constant(x_font[cur_f]->f, HB_OT_MATH_CONSTANT_STACK_DISPLAY_STYLE_GAP_MIN));
-  else  
+  else
     clr=HB_TO_SCALED(hb_ot_math_get_constant(x_font[cur_f]->f, HB_OT_MATH_CONSTANT_STACK_GAP_MIN));
 }
 else
@@ -13999,7 +14017,7 @@ quarterword @!c;@+four_quarters @!i; /*registers for character examination*/
 scaled @!shift_up, @!shift_down; /*dimensions for box calculation*/
 if ((subtype(q)==normal)&&(cur_style < text_style))
   subtype(q)=limits;
-delta=0;  
+delta=0;
 if (math_type(nucleus(q))==math_char)
 {@+fetch(nucleus(q));
   if (!IS_X_FONT(cur_f))
@@ -14021,18 +14039,22 @@ if (math_type(nucleus(q))==math_char)
 	scaled h_display=HB_TO_SCALED(hb_ot_math_get_constant(x_font[cur_f]->f,
 	  HB_OT_MATH_CONSTANT_DISPLAY_OPERATOR_MIN_HEIGHT));
         if (h_display<(height(x)+depth(x))*5.0/4.0)
-	   h_display=(height(x)+depth(x))*5.0/4.0;	   
+	   h_display=(height(x)+depth(x))*5.0/4.0;	
       b= x_big_variant(cur_f, cur_c, h_display, &delta);
       if (b!=null)
       { flush_node_list(p);
         list_ptr(x)=b;
-	width(x)=width(b); height(x)=height(b); depth(x)=depth(b);
+	width(x)=width(b)-delta; height(x)=height(b); depth(x)=depth(b);
       }
     }
-    else 
+    else
     { hb_codepoint_t gid;
       if (x_glyph(cur_f,cur_c,&gid))
+      { scaled h, d;
         delta=HB_TO_SCALED(hb_ot_math_get_glyph_italics_correction(x_font[cur_f]->f, gid));
+	x_glyph_height_depth(cur_f,gid,&h,&d);
+        width(x)=x_glyph_advance(cur_f,gid); height(x)=h; depth(x)=d;
+      }
     }
   }
   if ((math_type(subscr(q))!=empty)&&(subtype(q)!=limits))
@@ -14324,7 +14346,7 @@ if (clr > 0)
 {@+shift_down=shift_down+clr;
   if (IS_X_FONT(y_f))
     clr= HB_TO_SCALED(hb_ot_math_get_constant(x_font[y_f]->f, HB_OT_MATH_CONSTANT_SUPERSCRIPT_BOTTOM_MAX_WITH_SUBSCRIPT));
-  else  
+  else
     clr=(abs(math_x_height(cur_size)*4)/5);
   clr=clr-(shift_up-depth(x));
   if (clr > 0)
@@ -15165,12 +15187,12 @@ if (x)
 }
 else
 { @<Package the preamble list, to determine the actual tabskip glue amounts,
-  and let |p| point to this prototype box@>;
-  @<Set the glue in all the unset boxes of the current list@>;
+  and let |p| point to this prototype box@>@;
+  @<Set the glue in all the unset boxes of the current list@>@;
   flush_node_list(p);pop_alignment();
 }
 @<Insert the \(c)current list into its environment@>;
-} @/
+} @#
 @t\4@>@<Declare the procedure called |align_peek|@>@;
 @ @<Handle an alignment that depends on |hsize| or |vsize|@>=
  pointer r=get_node(align_node_size);
@@ -15279,7 +15301,7 @@ else{@+q=link(preamble);
   do {width(q)=height(q);height(q)=0;q=link(link(q));
   } while (!(q==null));
   }
-pack_begin_line=0
+pack_begin_line=0;
 
 @ @<Set the glue in all the unset...@>=
 q=link(head);s=head;
@@ -17184,7 +17206,7 @@ paragraph.
 @<If no hyphens were found, |return|@>=
 for (j=l_hyf; j<=hn-r_hyf; j++) if (odd(hyf[j])) goto found1;
 return;
-found1:
+found1: @;
 
 @ If hyphens are in fact going to be inserted, \TeX\ first deletes the
 subsequence of nodes between |ha| and~|hb|. An attempt is made to
@@ -17223,7 +17245,7 @@ j=0;goto common_ending;
 found2: s=ha;j=0;hu[0]=max_hyph_char;init_lig=false;init_list=null;
 common_ending: flush_node_list(r);
 @<Reconstitute nodes for the hyphenated word, inserting discretionary hyphens@>;
-flush_list(init_list)
+flush_list(init_list)@;
 
 @ We must now face the fact that the battle is not over, even though the
 {\def\!{\kern-1pt}%
@@ -17877,7 +17899,7 @@ incr(u);incr(v);
 } while (!(u==str_start[k+1]));
 found: q=hyph_list[h];hyph_list[h]=p;p=q;@/
 t=hyph_word[h];hyph_word[h]=s;s=t;
-not_found:
+not_found: @;
 
 @* Initializing the hyphenation tables.
 The trie for \TeX's hyphenation algorithm is built from a sequence of
@@ -18109,7 +18131,7 @@ entries.
 static bool @!trie_taken0[trie_size],
   *const @!trie_taken = @!trie_taken0-1;
    /*does a family start here?*/
-@t\hskip10pt@>static trie_pointer @!trie_min[max_pattern_char+1];
+static trie_pointer @!trie_min[max_pattern_char+1];
    /*the first possible slot for each character*/
 static trie_pointer @!trie_max; /*largest location used in |trie|*/
 static bool @!trie_not_ready; /*is the trie still in linked form?*/
@@ -20992,13 +21014,13 @@ case char_num: {@+scan_char_num();cur_chr=cur_val;cur_cmd=char_given;
 case math_char_num:
   c=scan_math_char(cur_chr);
   break;
-case math_given: 
+case math_given:
 #if 0
        c=set_class_field(cur_chr/0x1000) +
        set_family_field((cur_chr % 0x1000)/0x100) +
        (cur_chr%0x100);
        break;
-#endif /*fall through for now */       
+#endif /*fall through for now */
 case u_math_given: c=cur_chr;@+break;
 case delim_num:
     if (cur_chr==0) /*\.{\\delimiter <27-bit delcode>}*/
@@ -21970,7 +21992,7 @@ text(frozen_protection)=s_no("inaccessible");
 
 @ Here's an example of the way many of the following routines operate.
 After some preprocessing---here we check for extended fonts that were
-defined in a format file, but are not yet loaded intp memory---the |define|
+defined in a format file, but are not yet loaded into memory---the |define|
 macro will set the a value/type pair at the  given location in the table
 of equivalents.
 
@@ -22274,7 +22296,7 @@ following program is careful to check each case properly.
 Note: I need to unify the internal representation of Udelcodes and Umathchars somehow!!!
 so that I can use |math_fam_field(A)|  and  |math_char_field(A)| for both codes.
 
-@d Udelcode_flag 0x40000000 /*marks extended delimiter codes*/ 
+@d Udelcode_flag 0x40000000 /*marks extended delimiter codes*/
 
 @<Assignments@>=
 case def_code: {@+int cp;
@@ -23098,7 +23120,7 @@ so that the inverse relation between them is clear.
 The global variable |format_ident| is a string that is printed right
 after the |banner| line when \TeX\ is ready to start. For \.{INITEX} this
 string says simply `\.{ (INITEX)}'; for other versions of \TeX\ it says,
-for example, `\.{ (preloaded format=plain 1982.11.19)}', showing the year,
+for example, `\.{(preloaded format=plain 1982.11.19)}', showing the year,
 month, and day that the format file was created. We have |format_ident==0|
 before \TeX's tables are loaded.
 
@@ -24182,7 +24204,7 @@ to hold the string numbers for name, area, and extension.
 @d color_ref(A)  type(A+1) /* reference to the color set */
 @d color_link(A)     link(A+1) /* pointer down the color stack */
 
-@d label_node hitex_ext+23 /* represents a link to a another location */
+@d label_node hitex_ext+23 /* represents a link to another location */
 @d label_node_size 2
 @d label_has_name(A)  type(A+1) /* 1 for a name , 0 for a number */
 @d label_where(A)  subtype(A+1) /* 1 for top, 2 for bot, 3 for mid */
@@ -25682,7 +25704,7 @@ scanner_status=s;warning_index=w;def_ref=d;
 
 @ The \.{\\showtokens} command displays a token list.
 
-@d show_tokens 5 /* \.{\\showtokens} , must be odd! */
+@d show_tokens 5 /* \.{\\showtokens}, must be odd! */
 
 @<Generate all \eTeX...@>=
 primitive("showtokens", xray, show_tokens);
@@ -28848,7 +28870,7 @@ that is generated by Hi\TeX. It can be used as part of the output as
 in \.{\\the\\HINTversion}. Currently, the only \TeX\ engine that produces
 \HINT\ output is \HiTeX, and the only output format of \HiTeX\ is \HINT.
 Still there is another control sequence
-\.{\HiTeXversion} that can be used to test whether the current engine is in fact \HiTeX.
+\.{\\HiTeXversion} that can be used to test whether the current engine is in fact \HiTeX.
 \-{\\HiTeXversion} will produce the same major and minor version numbers as
 \.{\\HINTversion} and \.{\\HINTminorversion} but might produce different
 revision numbers. It is expected that changes to the \HiTeX\ engine
@@ -29100,7 +29122,7 @@ static void hline_break(int final_widow_penalty)
   pointer pp;
   scaled par_max_depth=0;
   bool par_shape_fix=false;
-  @<initialize the color stack@>@,
+  @<initialize the color stack@>@;
 #ifdef DEBUG
   if (DBGTEX&debugflags)
   { print_ln();print("Before hline_break:\n");
@@ -29179,7 +29201,7 @@ static void hline_break(int final_widow_penalty)
 	{ case whatsit_node:
           { pointer p=cur_p; /* reusing code written for |p| */
 	    switch (subtype(cur_p))
-	    { @<cases that flatten the color stack@>
+	    { @<cases that flatten the color stack@>@;
              default: adv_past(cur_p); break;
             }
             break;
@@ -31628,7 +31650,7 @@ static int hget_glue_no(pointer p)
     }
   for (;i<=max_ref[glue_kind]; i++)
            HPUTDEF(hout_glue_spec(glue_defined[i]),i);
-	   
+	
 @ The above code uses the following conversion routine.
 While \HINT\ supports glue that depends on {\tt hsize} and {\tt vsize},
 this is currently not supported by Hi\TeX.
@@ -36204,7 +36226,7 @@ and how these values are derived from the OpenType math specification.
   param(12,f)= HB_TO_SCALED(k);
   /*|sup1|:13 reusing |sup2| for non display style in display style*/
   k = hb_ot_math_get_constant(fnt,  HB_OT_MATH_CONSTANT_SUPERSCRIPT_SHIFT_UP);
-  param(13,f)= (int)(HB_TO_SCALED(k)*1.137481129); /*constant factor taken from \.{\\tensy}*/ 
+  param(13,f)= (int)(HB_TO_SCALED(k)*1.137481129); /*constant factor taken from \.{\\tensy}*/
   /*|sup2|:14  */
   param(14,f)= HB_TO_SCALED(k);
   /*|sup3|:15*/
@@ -36212,7 +36234,7 @@ and how these values are derived from the OpenType math specification.
   param(15,f)= HB_TO_SCALED(k);
   /*|sub1|:16 reusing |sub2|*/
   k = hb_ot_math_get_constant(fnt,  HB_OT_MATH_CONSTANT_SUBSCRIPT_SHIFT_DOWN);
-  param(16,f)= (int)(HB_TO_SCALED(k)*0.6067463);  /*constant factor taken from \.{\\tensy}*/ 
+  param(16,f)= (int)(HB_TO_SCALED(k)*0.6067463);  /*constant factor taken from \.{\\tensy}*/
   /*|sub2|:17  */
   param(17,f)= HB_TO_SCALED(k);
   /*|sup_drop|:18*/
@@ -36230,14 +36252,14 @@ and how these values are derived from the OpenType math specification.
    /*|axis_height|:22*/
   k = hb_ot_math_get_constant(fnt, HB_OT_MATH_CONSTANT_AXIS_HEIGHT);
   param(22,f)= HB_TO_SCALED(k);
-  
+
   /* now the OpenType math symbol parameters*/
   /*|ngap1|:23 numerator gap in display style*/
   k = hb_ot_math_get_constant(fnt, HB_OT_MATH_CONSTANT_FRACTION_NUM_DISPLAY_STYLE_GAP_MIN);
   param(23,f)= HB_TO_SCALED(k);
   /*|ngap2|:24 numerator gap*/
   k = hb_ot_math_get_constant(fnt, HB_OT_MATH_CONSTANT_FRACTION_NUMERATOR_GAP_MIN);
-  param(24,f)= HB_TO_SCALED(k); 
+  param(24,f)= HB_TO_SCALED(k);
   /*|dgap1|:25 denominator gap in display style*/
   k = hb_ot_math_get_constant(fnt,HB_OT_MATH_CONSTANT_FRACTION_DENOM_DISPLAY_STYLE_GAP_MIN );
   param(25,f)= HB_TO_SCALED(k);
@@ -37491,7 +37513,7 @@ will yield the |post_break| list.
 @ We still need to explain the application of the \.{tlig} feature.
 
 @<Apply \TeX\ ligatures and replacements@>=
-while (true)
+loop@+
 { pointer r = link(q);
   if (is_char_node(r))
   { if (character(r)=='`')
@@ -37612,9 +37634,9 @@ static bool make_tlig3(int f, int cp, pointer q)
 }
 
 @* Unicode Math.
-In respect to Unicode Math, \HiTeX\ follows the implementation of \XeTeX.
+In respect to Unicode Math, \HiTeX\ follows the implementation of \XeTeX,
 providing the following primitives:
-\.{\\Umathcode} and \.{\\Umathcodenum}, 
+\.{\\Umathcode} and \.{\\Umathcodenum},
 \.{\\Umathchar} and  \.{\\Umathcharnum},
 \.{\\Umathchardef} and \.{\\Umathcharnumdef},
 \.{\\Udelcode} and \.{\\Udelcodenum},
@@ -37678,6 +37700,7 @@ to store these values in the available halfword (32 bit) of |eqtb|.
 @d is_active_math_char(A) (math_char_field(A) == active_math_char)
 @d is_var_family(A) == (math_class_field(A) == 7)
 
+@s class normal
 
 @<Basic printing procedures@>=
 
@@ -37703,7 +37726,7 @@ static int class_fam_cp_to_Umath(int class, int fmy, int cp)
 static int math_to_Umath(int c)
 { if (c==0x8000)
     return active_math_char;
-  else  
+  else
   { int class = (c>>12)&0xF;
     int fmy = (c>>8)&0xF;
     int cp = c&0xFF;
@@ -37813,7 +37836,7 @@ static int scan_u_math_char(void)
 
 static int scan_math_char(int t)
 { if (t==0) /*mathchar*/
-    scan_math_char_int(); 
+    scan_math_char_int();
   else if (t==1)  /*Umathcharnum*/
   { cur_val=scan_u_math_char_int();
     check_valid_Uchar();
@@ -37875,7 +37898,7 @@ scaled extra_overlap(hb_ot_math_glyph_part_t pieces[], int i, int j, scaled o_mi
     nominal_gid=gid;
     n=0;
     n=hb_ot_math_get_glyph_variants (x_font[g]->f, gid,HB_DIRECTION_TTB,0,&n,NULL);
-    for (i=0;i<n;i++)  
+    for (i=0;i<n;i++)
     { unsigned int k=1;
       hb_ot_math_get_glyph_variants (x_font[g]->f, gid, HB_DIRECTION_TTB,i,&k,variant);
       u=HB_TO_SCALED(variant_advance(variant));
@@ -37911,7 +37934,7 @@ pointer  x_big_variant(internal_font_number g, int x, scaled s, scaled *it)
   nominal_gid=gid;
   n=0;
   n=hb_ot_math_get_glyph_variants (x_font[g]->f, gid,HB_DIRECTION_TTB,0,&n,NULL);
-  for (i=0;i<n;i++)  
+  for (i=0;i<n;i++)
   { unsigned int k=1;
     scaled u;
     hb_ot_math_glyph_variant_t variant[1];
@@ -37921,10 +37944,10 @@ pointer  x_big_variant(internal_font_number g, int x, scaled s, scaled *it)
     { best_s=u; best_gid = variant[0].glyph;
       if (best_s>=s)
       { pointer p;
- best_size:     
+ best_size:
         if (best_gid==nominal_gid)
           p=char_box(g,x);
-        else  
+        else
           p=x_glyph_box(g,x,best_gid);
         b=new_null_box(); type(b)=vlist_node;
         list_ptr(b)=p;
@@ -37948,7 +37971,7 @@ pointer  x_big_variant(internal_font_number g, int x, scaled s, scaled *it)
   hb_ot_math_get_glyph_assembly(x_font[g]->f, nominal_gid,HB_DIRECTION_TTB, 0,
                                     &x_ext_count, x_ext_pieces, it);
 
-   *it=HB_TO_SCALED(*it);      
+   *it=HB_TO_SCALED(*it);
    o_min=HB_TO_SCALED(hb_ot_math_get_min_connector_overlap(x_font[g]->f, HB_DIRECTION_TTB));
    { int f=g, v=s;
      @<Make variable |b| point to an extensible delimiter box@>@;
@@ -37969,7 +37992,7 @@ pointer  x_big_variant(internal_font_number g, int x, scaled s, scaled *it)
     free(x_ext_pieces);
   }
   else
-  { 
+  {
     pointer p;
     if (cgid==nominal_gid)
       p=char_box(f,c);
@@ -37983,7 +38006,7 @@ pointer  x_big_variant(internal_font_number g, int x, scaled s, scaled *it)
   }
 }
 
-@ Here is how \HiTeX\ builds the extansible delimiter box based
+@ Here is how \HiTeX\ builds the extensible delimiter box based
 on |x_ext_count|, |x_ext_pieces|, |o_min|, and |x_ext_it|.
 %Note when debugging that |var_delimiter| in \XeTeX\ is |zvardelimiter|!
 %the extensible delimiter is build using |build_opentype_assembly|.
@@ -38003,7 +38026,7 @@ on |x_ext_count|, |x_ext_pieces|, |o_min|, and |x_ext_it|.
   { if (x_ext_pieces[i].flags==HB_OT_MATH_GLYPH_PART_FLAG_EXTENDER)
     { if (best_n==0)
         continue; /*skip the piece, do not advance |j|*/
-      else 
+      else
       { for (k=0;k<best_n;k++)
         { @<Add overlap to the top of box |p|@>@;
           @<Add glyph |i| to the top of box |p|@>@;
@@ -38105,12 +38128,12 @@ The computation of |o_extra| uses a simple loop over the array of pieces.
   { if (x_ext_pieces[i].flags==HB_OT_MATH_GLYPH_PART_FLAG_EXTENDER)
     { if (best_n==0)
         continue; /*skip the piece, do not advance |j|*/
-      else 
+      else
       { if (j>=0) o_extra+=extra_overlap(x_ext_pieces, i, j, o_min);
         j=i;
 	if (best_n>1)
 	  o_extra+=(best_n-1)*extra_overlap(x_ext_pieces, i, j, o_min);
-      } 
+      }
     }
     else
     { if (j>=0) o_extra+=extra_overlap(x_ext_pieces, i, j, o_min);
@@ -38144,12 +38167,12 @@ vbox.
 {   q=new_null_box();
     type(q)=hlist_node;
     q_gid=x_ext_pieces[i].glyph;
-    r= new_ligature(f,q_gid,null); 
+    r= new_ligature(f,q_gid,null);
     list_ptr(q)=r;
     link(q)=list_ptr(b);
     list_ptr(b)=q;
     { scaled a;
-      
+
       a=HB_TO_SCALED(x_ext_pieces[i].full_advance);
       height(q)=a;
       height(b)=a;
@@ -38206,7 +38229,7 @@ If there is one, it assembes it in the right size putting the construction into 
                                     &x_ext_count, x_ext_pieces, &italics_corr);
 #if 0 /*Currently not used*/
       x_ext_it=HB_TO_SCALED(italics_corr);
-#endif      
+#endif
       o_min=HB_TO_SCALED(hb_ot_math_get_min_connector_overlap(x_font[g]->f, HB_DIRECTION_TTB));
       f=g;c=x; goto found;
     }
@@ -38234,13 +38257,13 @@ the biggest accent that is less or equal to |w|.
       if (a<=w)
       {  if (a>best_a)
          { best_a=a; best_gid=variant[0].glyph;}
-      } 
+      }
       else
         break;
     }
     if (best_a!=0 && best_gid!=nominal_gid)
- #if 1   
-    { pointer r=x_glyph_box(f,c,best_gid); 
+ #if 1
+    { pointer r=x_glyph_box(f,c,best_gid);
         y=new_null_box(); type(y)=vlist_node;
         list_ptr(y)=r;
         width(y)=width(r);
@@ -38252,7 +38275,7 @@ the biggest accent that is less or equal to |w|.
     { y=x_glyph_box(f,c,best_gid);
       s_a=x_glyph_sweet_spot(f, best_gid);
     }
-#endif    
+#endif
   }
 }
 
@@ -38288,7 +38311,7 @@ $s+(w_b-w_a)/2 = s+w_b/2-w_a/2 = w/b +s -w/a$. In the latter form, you can see
 that \TeX\ uses $w_b/2$, the center of $b$ as an approximation to the sweet spot of $b$
 and similarly $w_a$ for $s_a$. This observation is important if we want to understand
 how \HiTeX\ treats mixtures of \TeX\ fonts and OpenType fonts.
-The remainder is the same for \TeX\ and OpenType fonts. 
+The remainder is the same for \TeX\ and OpenType fonts.
 
 
 If the accent needs to be placed on top of a more complex mathematical
@@ -38309,7 +38332,7 @@ relative to $a$: $s_b +s -s_a + s_a -s_c = s_b + s - s_c$.
 So we see that $c$ needs to be shifted as if placed directly over $b$.
 
 Here we encounter a small difficulty. To descent down from the accent of noad |q|
-to the base $b=|nucleus(q)|$, |q| must be a mlist; to compute height and width 
+to the base $b=|nucleus(q)|$, |q| must be a mlist; to compute height and width
 of the base, we need to convert the mlist to a hlist loosing the structure of the mlist.
 So \HiTeX\ must first examine the mlist and try to find the base, its skew and sweet spot;
 then it can convert the mlist to a hlist; and if finding the skew and sweet spot
@@ -38357,7 +38380,7 @@ typedef enum {
 } MathMapping;
 
 @ The mapping of math characters is done in |fetch| when converting
-  a characters family, and the current size to a font.
+  a characters family and the current size to a font.
   If this font has a mapping, it is used to convert the character.
   Since |fetch| is the only way to access a math character together with its font
   (except wehen dealing with extensible delimiters, large operands and radicals),
@@ -38366,124 +38389,180 @@ typedef enum {
   By the way, |fetch| could also set |cur_gid| and return false in case the character does not exists
   which could be usefull in some cases.
 
+  To map character codes to the special instances in a unicode math font, we use a simplified scheme
+  using the fact that most characters are part of a series of consecutive characters that are maped
+  to the same series in a different font. These series are the digits, the lower- and uppercase latin letters
+  and the lower- and uppercase greek letters. We define a few macros to do the mapping for
+  these sequences which have only the starting character code of the target sequence as parameter.
+  The following code consists just of lots of if statements inside a switch statement. This might seem
+  inefficient, but modern \CEE/ compilers are very good at optimizing this kind of code.
 
+@d MAP_DIGIT(A) if ('0'<=c && c <='9') return c+(A)-'0'/*Digits*/
+@d MAP_LC_LT(A) if ('a'<=c && c <='z') return c+(A)-'a'/*Lowercase Latin*/
+@d MAP_UC_LT(A) if ('A'<=c && c <='Z') return c+(A)-'A'/*Uppercase Latin*/
+@d MAP_LC_GR(A) if (0x03B1<=c && c <=0x03C9) return c+(A)-0x03B1/*Lowercase Greek*/ 
+@d MAP_UC_GR(A) if (0x0391<=c && c <=0x03A9) return c+(A)-0x0391/*Uppercase Greek*/
+@d MAP_TO(A,B)  if ((A)==c) return (B)/*Single character*/
 
 @<Auxiliar functions@>=
 static uint32_t math_mapping(uint32_t c, MathMapping mapping) {
-    int c_is_upper, c_is_lower;
-
-    if (mapping==MATH_NONE) return c;
-
-    if (c >= '0' && c <= '9') {
-        switch (mapping) {
-            case MATH_BOLD:
-                return (uint32_t)c + (0x1D7CE) - '0';
-                
-            case MATH_BLACKBOARD:
-                 return (uint32_t)c + 0x1D7D8 - '0'; 
-                
-            case MATH_SANS:
-                return (uint32_t)c + 0x1D7E2 - '0'; 
-                
-            case MATH_SANSBOLD:
-            case MATH_SANSBOLDITALIC:
-                 return (uint32_t)c + 0x1D7EC -'0'; 
-            case MATH_MONO:
-                return (uint32_t)c + 0x1D7F6 - '0'; 
-      
-            default:
-                return (uint32_t)c; 
-        }
-    }
-
-   
-    c_is_upper = (c >= 'A' && c <= 'Z');
-    c_is_lower = (c >= 'a' && c <= 'z');
-   
-   
-    if (!c_is_upper && !c_is_lower) return (uint32_t)c;
-    
-#define MAPaA(X,Y) (uint32_t)c + (c_is_lower ? (X) - 'a' : (Y) - 'A');
-
-    switch (mapping) {
-        case MATH_ITALIC:
-            if (c == 'h') return 0x210E;
-            return MAPaA(0x1D44E,0x1D434);
-
-        case MATH_BOLD:
-            return MAPaA(0x1D41A,0x1D400);
-
-        case MATH_BOLDITALIC:
-            return MAPaA(0x1D482,0x1D468);
-
-        case MATH_SANS:
-            return MAPaA(0x1D5BA,0x1D5A0);
-
-        case MATH_SANSBOLD:
-            return  MAPaA(0x1D5EE,0x1D5D4);
-
-        case MATH_SANSITALIC:
-            return  MAPaA(0x1D622,0x1D608);
-
-        case MATH_SANSBOLDITALIC:
-            return  MAPaA(0x1D656,0x1D63C);
-
-        case MATH_BLACKBOARDITALIC:
-	    switch (c) {
-	         case 'D': return 0x2145;
-		 case 'd': return 0x2146;
-		 case 'e': return 0x2147;
-		 case 'i': return 0x2148;
-		 case 'j': return 0x2149;
-	         default:  ;/* fall through */
-		 }
-        case MATH_BLACKBOARD:	
-             switch (c) {
-                    case 'C': return 0x2102; case 'H': return 0x210D;
-                    case 'N': return 0x2115; case 'P': return 0x2119;
-                    case 'Q': return 0x211A; case 'R': return 0x211D;
-		    case 'Z': return 0x2124;
-		    default: return MAPaA(0x1D552,0x1D538);
-                }
- 
- 
-        case MATH_SCRIPT:
-             switch (c) {
-                    case 'B': return 0x212C; case 'E': return 0x2130;
-                    case 'F': return 0x2131; case 'H': return 0x210B;
-                    case 'I': return 0x2110; case 'L': return 0x2112;
-                    case 'M': return 0x2133; case 'R': return 0x211B;
-		    case 'e': return 0x212F; case 'g': return 0x210A;
-		    case 'o': return 0x2134;
-		    default: return MAPaA(0x1D4B6,0x1D49C);
-              }
-              
-        
-
-        case MATH_SCRIPTBOLD:
-            return MAPaA(0x1D4EA, 0x1D4D0);
-
-        case MATH_FRAKTUR:
-            switch (c) {
-                    case 'C': return 0x212D; case 'H': return 0x210C;
-                    case 'I': return 0x2111; case 'R': return 0x211C;
-		    case 'Z': return 0x2128;
-		    default: return MAPaA(0x1D51E,0x1D504);
-                }
-                
-
-        case MATH_FRAKTURBOLD:
-	        return MAPaA(0x1D586,0x1D56c);
-
-        case MATH_MONO:
-	        return MAPaA(0x1D68A,0x1D670);
-
-
-                  
-        default:
-            return (uint32_t)c;
-    }
+switch(mapping)
+{ case MATH_NONE:
+    break;
+  case MATH_ITALIC:
+    MAP_TO('h',0x210E);
+    MAP_LC_LT(0x1D44E);
+    MAP_UC_LT(0x1D434);
+    MAP_TO(0x03F4,0x1D6F3); /*THETA SYMBOL*/
+    MAP_TO(0x2202,0x1D715); /*PARTIAL DIFFERENTIAL*/
+    MAP_TO(0x03F5,0x1D716); /*LUNATE EPSILON to ITALIC EPSILON*/
+    MAP_TO(0x03D1,0x1D717); /*THETA*/
+    MAP_TO(0x03F0,0x1D718); /*KAPPA*/
+    MAP_TO(0x03D5,0x1D719); /*PHI*/
+    MAP_TO(0x03F1,0x1D71A); /*RHO*/
+    MAP_TO(0x03D6,0x1D71B); /*PI*/
+    MAP_TO(0x2207,0x1D6FB); /*NABLA*/
+    MAP_LC_GR(0x1D6FC);
+    MAP_UC_GR(0x1D6E2);
+    break;
+  case MATH_BOLD:
+    MAP_LC_LT(0x1D41A);
+    MAP_UC_LT(0x1D400);
+    MAP_TO(0x03F4,0x1D6B9); /*THETA SYMBOL*/
+    MAP_TO(0x03F5,0x1D6DC); /*LUNATE EPSILON to ITALIC EPSILON*/
+    MAP_TO(0x03D1,0x1D6DD); /*THETA*/
+    MAP_TO(0x03F0,0x1D6DE); /*KAPPA*/
+    MAP_TO(0x03D5,0x1D6DF); /*PHI*/
+    MAP_TO(0x03F1,0x1D6E0); /*RHO*/
+    MAP_TO(0x03D6,0x1D6E1); /*PI*/
+    MAP_TO(0x2207,0x1D6C1); /*NABLA*/
+    MAP_TO(0x2202,0x1D6DB); /*PARTIAL DIFFERENTIAL*/
+    MAP_LC_GR(0x1D6C2);
+    MAP_UC_GR(0x1D6A8);  
+    MAP_DIGIT(0x1D7CE);
+    break;
+  case MATH_BOLDITALIC:
+    MAP_LC_LT(0x1D482);
+    MAP_UC_LT(0x1D468);
+    MAP_TO(0x03F4,0x1D72D); /*THETA SYMBOL*/
+    MAP_TO(0x03F5,0x1D750); /*LUNATE EPSILON to ITALIC EPSILON*/
+    MAP_TO(0x03D1,0x1D751); /*THETA*/
+    MAP_TO(0x03F0,0x1D752); /*KAPPA*/
+    MAP_TO(0x03D5,0x1D753); /*PHI*/
+    MAP_TO(0x03F1,0x1D754); /*RHO*/
+    MAP_TO(0x03D6,0x1D755); /*PI*/
+    MAP_TO(0x2207,0x1D735); /*NABLA*/
+    MAP_TO(0x2202,0x1D74F); /*PARTIAL DIFFERENTIAL*/
+    MAP_LC_GR(0x1D736);
+    MAP_UC_GR(0x1D71C);  
+    break;
+  case MATH_SANS:
+    MAP_LC_LT(0x1D5BA);
+    MAP_UC_LT(0x1D5A0);  
+    MAP_DIGIT(0x1D7E2);
+    break;
+  case MATH_SANSBOLD:
+    MAP_LC_LT(0x1D5EE);
+    MAP_UC_LT(0x1D5D4);  
+    MAP_DIGIT(0x1D7EC);
+    MAP_TO(0x03F4,0x1D767); /*THETA SYMBOL*/
+    MAP_TO(0x03F5,0x1D78A); /*LUNATE EPSILON to ITALIC EPSILON*/
+    MAP_TO(0x03D1,0x1D78B); /*THETA*/
+    MAP_TO(0x03F0,0x1D78C); /*KAPPA*/
+    MAP_TO(0x03D5,0x1D78D); /*PHI*/
+    MAP_TO(0x03F1,0x1D78E); /*RHO*/
+    MAP_TO(0x03D6,0x1D78F); /*PI*/
+    MAP_TO(0x2207,0x1D76F); /*NABLA*/
+    MAP_TO(0x2202,0x1D789); /*PARTIAL DIFFERENTIAL*/
+    MAP_LC_GR(0x1D770);
+    MAP_UC_GR(0x1D756);  
+    break;
+  case MATH_SANSITALIC:
+    MAP_LC_LT(0x1D622);
+    MAP_UC_LT(0x1D608);  
+    break;
+  case MATH_SANSBOLDITALIC:
+    MAP_LC_LT(0x1D656);
+    MAP_UC_LT(0x1D63C);
+    MAP_TO(0x03F4,0x1D7A1); /*THETA SYMBOL*/
+    MAP_TO(0x03F5,0x1D7C4); /*LUNATE EPSILON to ITALIC EPSILON*/
+    MAP_TO(0x03D1,0x1D7C5); /*THETA*/
+    MAP_TO(0x03F0,0x1D7C6); /*KAPPA*/
+    MAP_TO(0x03D5,0x1D7C7); /*PHI*/
+    MAP_TO(0x03F1,0x1D7C8); /*RHO*/
+    MAP_TO(0x03D6,0x1D7C9); /*PI*/
+    MAP_TO(0x2207,0x1D7A9); /*NABLA*/
+    MAP_TO(0x2202,0x1D7C3); /*PARTIAL DIFFERENTIAL*/
+    MAP_LC_GR(0x1D7AA);
+    MAP_UC_GR(0x1D790);  
+    break;
+  case MATH_BLACKBOARD:
+    MAP_TO('C',0x2102);
+    MAP_TO('H',0x210D);
+    MAP_TO('N',0x2115);
+    MAP_TO('P',0x2119);
+    MAP_TO('Q',0x211A);
+    MAP_TO('R',0x211D);
+    MAP_TO('Z',0x2124);
+    MAP_LC_LT(0x1D552);
+    MAP_UC_LT(0x1D538);
+    MAP_TO(0x0393,0x213E); /* CAPITAL GAMMA */
+    MAP_TO(0x03A0,0x213F); /* CAPITAL PI*/
+    MAP_TO(0x03A3,0x2140); /* CAPITAL SIGMA*/
+    MAP_TO(0x03C0,0x213C); /* SMALL PI*/
+    MAP_TO(0x03B3,0x213D); /* SMALL GAMMA*/
+    MAP_DIGIT(0x1D7D8);
+    break;
+  case MATH_BLACKBOARDITALIC:
+    MAP_TO('D',0x2145);
+    MAP_TO('d',0x2146);
+    MAP_TO('e',0x2147);
+    MAP_TO('i',0x2148);
+    MAP_TO('j',0x2149);
+    break;
+  case MATH_SCRIPT:
+    MAP_TO('B',0x212C);
+    MAP_TO('E',0x2130);
+    MAP_TO('F',0x2131);
+    MAP_TO('H',0x210B);
+    MAP_TO('I',0x2110);
+    MAP_TO('L',0x2112);
+    MAP_TO('M',0x2133);
+    MAP_TO('R',0x211B);
+    MAP_TO('e',0x212F);
+    MAP_TO('g',0x210A);
+    MAP_TO('o',0x2134);
+    MAP_LC_LT(0x1D4B6);
+    MAP_UC_LT(0x1D49C);  
+    break;
+  case MATH_SCRIPTBOLD:
+    MAP_LC_LT(0x1D4EA);
+    MAP_UC_LT(0x1D4D0);  
+    break;
+  case MATH_FRAKTUR:
+    MAP_TO('C',0x212D);
+    MAP_TO('H',0x210C);
+    MAP_TO('I',0x2111);
+    MAP_TO('R',0x211C);
+    MAP_TO('Z',0x2128);
+    MAP_LC_LT(0x1D51E);
+    MAP_UC_LT(0x1D504);  
+    break;
+  case MATH_FRAKTURBOLD:
+    MAP_LC_LT(0x1D586);
+    MAP_UC_LT(0x1D56c);  
+    break;
+  case MATH_MONO:
+    MAP_LC_LT(0x1D68A);
+    MAP_UC_LT(0x1D670);  
+    MAP_DIGIT(0x1D7F6);
+    break;
+  default:
+    break;
 }
+  return c;
+}
+
 
 @ To map the mapping identifiers to the nubers defined above, this is the function:
 
@@ -38518,7 +38597,7 @@ static MathMapping mapping_from_string(char * id, int s)
     else if (s==2 && strncmp(id,"bf",s)==0) return MATH_FRAKTURBOLD;
   }
   else if (s==2 && strncmp(id,"tt",s)==0) return MATH_MONO;
- 
+
   return MATH_NONE;
 }
 
@@ -38607,7 +38686,7 @@ it is possible to add values to the table. To allocate new list elements
 there are the usual two methods: There is a free list from which you can take
 a new element, and if the free list is empty there is a whole range
 of empty elements from |ulists_max+1| to |ulist_size-1|.
- 
+
 @d ulists_free ulists[0].hh.b0
 @d ulists_max  ulists[0].hh.b1
 @d ulists_used ulists[0].hh.b2
@@ -38617,7 +38696,7 @@ of empty elements from |ulists_max+1| to |ulist_size-1|.
 @<Add value |v| of type |t| for codepoint |cp|@>=
 { Upointer p;
   Uindex i;
-  p=ulists_free; 
+  p=ulists_free;
   if (p!=0) /*allocate from free list*/
     ulists_free=ulists[p].ulist_next;
   else if (ulists_max+1<ulist_size) /*allocate from top range*/
@@ -38628,7 +38707,7 @@ of empty elements from |ulists_max+1| to |ulist_size-1|.
     overflow("UTF dynamic table", ulist_size);
 #ifdef STAT
     ulists_used++;
-#endif    
+#endif
   ulists[p].ulist_data=v;
   ulists[p].ulist_key=ukey(cp,t);
   i=uindex(cp);
@@ -38660,8 +38739,8 @@ at all times at most one value of type |t| for codepoint |cp| in the table.
       ulists_free=p;
 #ifdef STAT
       ulists_used--;
-#endif     
-      return ulists[p].ulist_data;  
+#endif
+      return ulists[p].ulist_data;
     }
     else
     { q= &(ulists[p].ulist_next);

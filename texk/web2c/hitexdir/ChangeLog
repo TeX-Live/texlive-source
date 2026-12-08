@@ -1,3 +1,8 @@
+2026-12-8   Martin Ruckert <martin.ruckert@hm.edu>
+	* hitex.am Removing the dependency on libicu
+	* hilatex.ini Adding the temorary firstaid by David Charlisle for fontspec
+	* hitex.w Completing the font maping for unicode math fonts
+
 2026-11-19  Martin Ruckert <martin.ruckert@hm.edu>
 	* hitex.w Implementing the necessary primitives for
  	  unicode math following (mostly) the implementation
@@ -14,7 +19,7 @@
 	  adding the pseudo features -tlig and -tacc
 	* hitex.w Fixing bugs in OpenType fonts subsets
 	* hitex.w Adding the (experimental) prmitive \ifTeXfont to test
-	  whether a font is a "classic" TeX font instead of an OpenType font 
+	  whether a font is a "classic" TeX font instead of an OpenType font
 
 2026-03-02  Karl Berry  <karl@tug.org>
 
