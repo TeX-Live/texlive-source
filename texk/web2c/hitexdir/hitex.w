@@ -36202,6 +36202,8 @@ and how these values are derived from the OpenType math specification.
 @<get the extended fonts math parameters@>=
 { hb_font_t *fnt = x_font[f]->f;
   hb_position_t k;
+  /*|space|*/
+  space(f)=0; /*This is a math font.*/
   /*|math_x_height|: 5 */
   k = hb_ot_math_get_constant(fnt, HB_OT_MATH_CONSTANT_ACCENT_BASE_HEIGHT);
   param(5,f)= HB_TO_SCALED(k);
