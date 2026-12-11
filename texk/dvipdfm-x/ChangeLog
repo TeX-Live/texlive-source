@@ -21,6 +21,7 @@
 	* dvipdfmx-colorstack.test, tests/colorstack_coexist.{tex,dvi}:
 	regression test.
 	* Makefile.am (TESTS): add dvipdfmx-colorstack.test.
+	* Makefile.in: regenerate.
 	* doc/dvipdfmx.tex (Color Stacks): new subsection; document the
 	pdfcolorstack specials and the rules for pop and Q.
 
