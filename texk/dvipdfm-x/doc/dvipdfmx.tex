@@ -1151,6 +1151,53 @@ broken PDF files. The \code{bcontent} and \code{econtent} pair is somewhat
 fragile and might be incompatible to other groups of special commands.
 It may not always be guaranteed to work as `expected'.
 
+\subsubsection{Color Stacks}
+
+\newfeature{Changed in \TeX\ Live 2027}
+
+\dvipdfmx\ has two kinds of color stacks.
+The first one is used by the \code{pdf:bcolor} and \code{pdf:ecolor}
+specials (\code{pdf:bc} and \code{pdf:ec}), by the \code{color push} and
+\code{color pop} specials, and by \XeTeX\ for colored fonts.
+The others are created by the \code{pdfcolorstack} specials, which are
+compatible with \code{\textbackslash pdfcolorstack} of pdf\TeX:
+\begin{lstlisting}
+\special{pdfcolorstackinit 7 page direct (0 g 0 G)}
+\special{pdfcolorstack 7 push (0 0 1 rg 0 0 1 RG)}
+\special{pdfcolorstack 7 pop}
+\end{lstlisting}
+The stack number is between 0 and 255.
+Besides \code{push} and \code{pop}, \code{set} replaces the top entry
+and \code{current} writes the top entry again.
+With the \code{page} option, the top entry is written at the beginning of
+every page.
+Without the \code{direct} option, the literal is written with the origin
+moved to the current position.
+
+The rules for pop and \code{Q} are the same as in pdf\TeX:
+\begin{itemize}
+\item Each stack is independent of the others.
+  A pop writes the previous entry of the same stack, whatever another
+  stack has written in between.
+  So in
+\begin{lstlisting}
+\special{pdfcolorstack 7 push (0 0 1 rg 0 0 1 RG)}%
+\special{color push rgb 1 0 0}x\special{color pop}y
+\end{lstlisting}
+  ``y'' gets the color that was below the red one on the
+  \code{color push} stack, not the blue color of stack~7.
+\item The graphics state restore of \code{x:grestore},
+  \code{pdf:etrans} and \code{pdf:econtent} (the PDF operator \code{Q})
+  restores the color that was used at the matching save (\code{q}).
+  \dvipdfmx\ writes the color of the first stack again after \code{Q}
+  only if that stack was changed between \code{q} and \code{Q}, for example
+  by a \code{pdf:bcolor} without the matching \code{pdf:ecolor}.
+  A color set before \code{q} by a \code{pdfcolorstack} or
+  \code{pdf:code} special stays in effect after \code{Q}.
+  Up to \TeX\ Live 2026, the color of the first stack was always written
+  again after \code{Q}.
+\end{itemize}
+
 \subsection{ToUnicode Special}
 
 PDF allows users to attach various additional information such as document information,
