@@ -22961,7 +22961,17 @@ primitive("uppercase", case_shift, uc_code_base);
 case case_shift: if (chr_code==lc_code_base) print_esc("lowercase");
   else print_esc("uppercase");@+break;
 
-@ @<Declare act...@>=
+@ To construct a lower- or uppercase token for a given token,
+active characters need special care. As long as characters had
+only 8 bits, just adding the character code to the |active_base|
+would give the right entry into |eqtb| and adding the |cs_token_flag|
+would give the right token, with a separate hash table for
+``large'' active characters the conversion is no so simple ...
+So we have to do something here.
+
+
+@<Declare act...@>=
+
 static void shift_case(void)
 {@+pointer b; /*|lc_code_base| or |uc_code_base|*/
 pointer @!p; /*runs through the token list*/
@@ -22982,19 +22992,71 @@ We also change active characters, using the fact that
 
 @<Change the case of the token in |p|, if a change is appropriate@>=
 t=info(p);
+#if 0
+fprintf(stderr,"\ntoken=0x%x\n",t);
+if (t>=cs_token_flag)
+{ fprintf(stderr,"\tcs=0x%x ",t-cs_token_flag);
+  if (t-cs_token_flag<active_hash_base) fprintf(stderr,"active  7bit\n");
+  else if (t-cs_token_flag<single_base) fprintf(stderr,"active >8bit\n");
+  else if (t-cs_token_flag<null_cs) fprintf(stderr,"single 7bit\n");
+  else if (t-cs_token_flag==null_cs) fprintf(stderr,"null cs\n");
+  else fprintf(stderr,"multiple cs\n");
+}
+else
+  fprintf(stderr,"\tcmd=%d char=0x%x\n",t/cmd_factor,t%cmd_factor);
+#endif
 if (t < cs_token_flag+single_base)
-{@+c=t%cmd_factor;
-  if (c>=utf8_single_size)
-    c=active_hash[c];
-  if (b==lc_code_base)
-  { int d = lc_code(c);
-    if (d!=0) info(p)=t-c+d;
+{@+if (t<cs_token_flag) /*character token*/
+  { c=t%cmd_factor; 
+    if (b==lc_code_base)
+    { int d = lc_code(c);
+      if (d!=0) info(p)=t-c+d;
+    }
+    else if (b==uc_code_base)
+    { int d = uc_code(c);
+      if (d!=0) info(p)=t-c+d;
+    }
   }
-  else if (b==uc_code_base)
-  { int d = uc_code(c);
-    if (d!=0) info(p)=t-c+d;
+  else /*active character token*/
+  { int d;
+    c =t-cs_token_flag;
+    if (c<active_hash_base) /*small character code*/
+    { c=c-active_base;/*the character*/
+      if (b==lc_code_base)
+        d = lc_code(c);
+      else
+        d = uc_code(c);
+    }
+    else /*large character code*/
+    { c=active_hash[c];
+      if (b==lc_code_base)
+        d = lc_code(c);
+      else
+        d = uc_code(c);
+    }
+    if (d!=0)
+    { if (d<utf8_single_size)
+        d=d+active_base;
+      else
+        d=active_lookup(d);
+      info(p)=cs_token_flag+d;
+    }
   }
 }
+#if 0
+t=info(p);
+fprintf(stderr,"\nnew token=0x%x\n",t);
+if (t>=cs_token_flag)
+{ fprintf(stderr,"\tcs=0x%x ",t-cs_token_flag);
+  if (t-cs_token_flag<active_hash_base) fprintf(stderr,"active  7bit\n");
+  else if (t-cs_token_flag<single_base) fprintf(stderr,"active >8bit\n");
+  else if (t-cs_token_flag<null_cs) fprintf(stderr,"single 7bit\n");
+  else if (t-cs_token_flag==null_cs) fprintf(stderr,"null cs\n");
+  else fprintf(stderr,"multiple cs\n");
+}
+else
+  fprintf(stderr,"\tcmd=%d char=0x%x\n",t/cmd_factor,t%cmd_factor);
+#endif
 
 @ We come finally to the last pieces missing from |main_control|, namely the
 `\.{\\show}' commands that are useful when debugging.
@@ -23399,6 +23461,9 @@ while (k < l)
   }
 k=j+1;dump_int(k-l);
 } while (!(k==int_base));
+print_ln();print_int(active_used); print(" active multibyte UTF8 characters out of ");
+print_int(active_hash_size);
+
 
 @ @<Dump regions 5 and 6 of |eqtb|@>=
 do {j=k;
@@ -23469,6 +23534,9 @@ memory word.
       uheads[m.hh.b2] = m.hh.b3;
   }
 }
+print_ln();print_int(uheads_used);print_char('/');print_int(ulists_max);
+print(" UTF character heads/infos out of ");
+print_int(uheads_size);print_char('/');print_int(ulist_size);
 
 @ A different scheme is used to compress the hash table, since its lower
 region is usually sparse. When |text(p)!=0| for |p <= hash_used|, we output
@@ -23822,6 +23890,8 @@ if (log_opened)
   wlog_ln(" %d words of memory out of %d", lo_mem_max-mem_min+mem_end-hi_mem_min+2,@|
     mem_end+1-mem_min);@/
   wlog_ln(" %d multiletter control sequences out of %d", cs_count, hash_size);@/
+  wlog_ln(" %d multiletter active characters out of %d", active_used, active_hash_size);@/
+  
   wlog(" %d words of font info for %d font", fmem_ptr, font_ptr-font_base);
   if (font_ptr!=font_base+1) wlog("s");
   wlog_ln( ", out of %d for %d", font_mem_size, font_max-font_base);@/
@@ -23840,11 +23910,10 @@ if (log_opened)
     save_size );
   wlog_ln(" %d/%d utf block/info records out of %d/%d",
     utf_b_used, utf_i_used, 0x100, 0x100);
-  wlog_ln(" %d utf_heads used out of %d",
+  wlog_ln(" %d UTF heads used out of %d",
     uheads_used,  uheads_size);
-
-  wlog_ln(" %d/%d utf_lists_max/used out of %d",
-    ulists_max, ulists_used, ulist_size);
+  wlog_ln(" %d UTF infos used out of %d",
+     ulists_used, ulist_size);
   }
 
 @ We get to the |final_cleanup| routine when \.{\\end} or \.{\\dump} has
@@ -35087,6 +35156,7 @@ for (k=248; k<=255; k++)
 
 @ For multibyte UTF8 active characters $x$ we look up the position $y$ in |eqtb|
 by searching in a hashtable  with key $x$.
+The content of |active_hash[p]| is the key $x$ and |eqtb[p]| is the required value.
 
 @<Glob...@>=
 static uint32_t @!active_hash0[active_hash_size]={0},
@@ -38657,7 +38727,7 @@ This looks familiar. \HiTeX\ uses a simple |memory_word| to represent the list i
 @d ulist_data hh.lh
 @d ulist_key  hh.b2
 @d ulist_next hh.b3
-@d ulist_size 2000
+@d ulist_size 5000
 @d uheads_size 0x100 /*for the low 8bits*/
 
 @<Global...@>=
@@ -38706,9 +38776,19 @@ of empty elements from |ulists_max+1| to |ulist_size-1|.
     p=ulists_max;
   }
   else
+  { /*dumping the dynamic table*/
+#if 0
+    int i;
+    for (i=1;i<ulist_size;i++)
+      fprintf(stderr,"key=0x%x, type=%d, data==0x%x\n",
+          i+((ulists[i].ulist_key&0x1FFF)<<8),
+	  (ulists[i].ulist_key>>13)&7,
+	  ulists[i].ulist_data);
+#endif	  
     overflow("UTF dynamic table", ulist_size);
+  }  
 #ifdef STAT
-    ulists_used++;
+  ulists_used++;
 #endif
   ulists[p].ulist_data=v;
   ulists[p].ulist_key=ukey(cp,t);

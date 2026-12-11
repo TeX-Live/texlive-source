@@ -1,4 +1,7 @@
 2026-12-9   Martin Ruckert <martin.ruckert@hm.edu>
+	* hitex.w Fixing bug in \lowercase and \uppercase
+
+2026-12-9   Martin Ruckert <martin.ruckert@hm.edu>
 	* hitex.w Fixing missing italic corrections on OT math
 
 	2026-12-8   Martin Ruckert <martin.ruckert@hm.edu>
