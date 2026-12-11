@@ -1,0 +1,28 @@
+% tests/colorstack_coexist.tex  (plain TeX; needs only cmr10)
+% Compile: tex colorstack_coexist
+%
+% Regression test: a color installed by a "pdfcolorstack" special (or
+% any raw PDF literal) before q must still be in effect after Q, as in
+% pdfTeX.  dvipdfmx used to reinstall the color of its own pdf:color
+% color stack after Q of pdf:etrans, pdf:econtent and x:grestore.
+% Private stack 7 sets a unique color (0 0.5 1 rg); the color stack of
+% dvipdfmx stays at its default black throughout.
+%
+% Each "M" line must be drawn in 0 0.5 1.  dvipdfmx must not write the
+% pdf:color stack default "0 G 0 g" between the markers.
+%
+% The last line checks the original purpose of the reinstall after Q:
+% a pdf:bcolor opened inside x:gsave/x:grestore still applies after Q.
+\nopagenumbers
+\def\M#1{\par\noindent\vrule width 2mm height 2mm\ #1}
+\special{pdfcolorstackinit 7 page direct (0 g 0 G)}
+\special{pdfcolorstack 7 push (0 0.5 1 rg 0 0.5 1 RG)}
+\M{start}
+\M{btrans}\special{pdf:btrans rotate 10}x\special{pdf:etrans} after
+\M{bcontent}\special{pdf:bcontent}x\special{pdf:econtent} after
+\M{gsave}\special{x:gsave}x\special{x:grestore} after
+\M{end}
+\special{pdfcolorstack 7 pop}
+\par\noindent\special{x:gsave}\special{pdf:bcolor [0.25 0.5 0.75]}in
+\special{x:grestore}out\special{pdf:ecolor}
+\bye

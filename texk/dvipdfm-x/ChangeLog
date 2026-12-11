@@ -18,6 +18,9 @@
 	* spc_xtx.c (spc_handler_xtx_grestore): use it.
 	Report by Joseph Wright,
 	https://tug.org/pipermail/dvipdfmx/2021-March/000254.html.
+	* dvipdfmx-colorstack.test, tests/colorstack_coexist.{tex,dvi}:
+	regression test.
+	* Makefile.am (TESTS): add dvipdfmx-colorstack.test.
 
 2026-10-13  Norbert Preining  <norbert@preining.info>
 

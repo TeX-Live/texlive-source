@@ -250,6 +250,7 @@ TESTS += dvipdfmx-upjf.test dvipdfmx-upjf2.test dvipdfmx-upjf3.test dvipdfmx-inc
 TESTS += dvipdfmx-lmr0.test dvipdfmx-lmr1.test
 TESTS += dvipdfmx-ttf0.test
 TESTS += dvipdfmx-color.test
+TESTS += dvipdfmx-colorstack.test
 TESTS += dvipdfmx-spot.test
 TESTS += dvipdfmx-mpclip.test
 TESTS += dvipdfmx-bmp.test
@@ -261,6 +262,7 @@ xdvipdfmx.log xdvipdfm-ann.log xdvipdfm-bad.log xdvipdfm-bb.log \
 	dvipdfmx-lmr0.log dvipdfmx-lmr1.log \
 	dvipdfmx-ttf0.log \
 	dvipdfmx-color.log \
+	dvipdfmx-colorstack.log \
 	dvipdfmx-spot.log \
 	dvipdfmx-mpclip.log \
 	dvipdfmx-bmp.log: \
@@ -354,6 +356,9 @@ EXTRA_DIST += tests/fullmap.dvi tests/fullmap.tex
 ## dvipdfmx-color.test
 EXTRA_DIST += tests/color_stack.dvi tests/color_stack.tex
 DISTCLEANFILES += color_stack.pdf
+## dvipdfmx-colorstack.test
+EXTRA_DIST += tests/colorstack_coexist.dvi tests/colorstack_coexist.tex
+DISTCLEANFILES += colorstack_coexist.pdf
 ## dvipdfmx-spot.test
 EXTRA_DIST += tests/spot_doublefree.dvi tests/spot_doublefree.tex
 DISTCLEANFILES += spot_doublefree.pdf

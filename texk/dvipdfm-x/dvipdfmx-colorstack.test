@@ -1,0 +1,62 @@
+#! /bin/sh -vx
+# $Id$
+# Copyright 2026 Munehiro Yamamoto <munepixyz@gmail.com>
+# You may freely use, modify and/or distribute this file.
+#
+# Regression test for pdfcolorstack specials coexisting with the
+# pdf:color color stack (see tests/colorstack_coexist.tex).
+#
+# A color set by "pdfcolorstack 7" (0 0.5 1) must not be overridden
+# after Q (pdf:etrans, pdf:econtent, x:grestore).  The pdf:color stack
+# stays at its default black, so its color "0 G 0 g" may appear only
+# twice: at the beginning of the page, and after the final pdf:ecolor
+# (as in pdfTeX, a pop restores the previous color of the same stack).
+#
+# A pdf:bcolor opened inside x:gsave/x:grestore must still be
+# reinstalled after Q, so "0.25 0.5 0.75 rg" must appear twice.
+
+BinDir=${BinDir:-.}
+ExeExt=${ExeExt:-}
+_xdvipdfmx=$BinDir/xdvipdfmx$ExeExt
+
+LC_ALL=C; export LC_ALL;  LANGUAGE=C; export LANGUAGE
+TEXMFCNF=$srcdir/../kpathsea
+TFMFONTS="$srcdir/tests;$srcdir/data"
+T1FONTS="$srcdir/tests;$srcdir/data"
+TEXFONTMAPS="$srcdir/tests;$srcdir/data"
+DVIPDFMXINPUTS="$srcdir/tests;$srcdir/data"
+export TEXMFCNF TFMFONTS T1FONTS TEXFONTMAPS DVIPDFMXINPUTS
+
+failed=
+
+# Number of occurrences of the regular expression $1 in the file $2
+# (grep -o is not POSIX).
+count () {
+	tr -d '\000' < "$2" | awk "{ n += gsub(/$1/, \"\") } END { print n + 0 }"
+}
+
+rm -f colorstack_coexist.pdf
+
+echo "*** dvipdfmx: pdfcolorstack vs pdf:color stack regression test"
+
+$_xdvipdfmx --dvipdfmx -v -z0 -f psfonts.map \
+	-o colorstack_coexist.pdf $srcdir/tests/colorstack_coexist.dvi \
+	|| failed="$failed colorstack-convert"
+
+if test -z "$failed"; then
+	n=`count '0 G 0 g' colorstack_coexist.pdf`
+	if test $n -ne 2; then
+		echo "FAIL: '0 G 0 g' found $n times (expected 2)"
+		failed="$failed colorstack-reinstall"
+	fi
+	n=`count '0[.]25 0[.]5 0[.]75 rg' colorstack_coexist.pdf`
+	if test $n -ne 2; then
+		echo "FAIL: '0.25 0.5 0.75 rg' found $n times (expected 2)"
+		failed="$failed colorstack-grestore"
+	fi
+fi
+
+test -z "$failed" && exit 0
+echo
+echo "failed tests:$failed"
+exit 1
