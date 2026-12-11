@@ -31,13 +31,12 @@ fi
 
 exit $buggy
 
+[https://tug.org/pipermail/tex-k/2026-July/004373.html]
 
 Date: Thu, 30 Jul 2026 23:10:30 -0700
 From: <doogwoo@gmail.com>
 To: <tex-k@tug.org>
 Subject: TFtoPL 3.3 misses invalid char_info fields in nonexistent character slots
-
-[unfortunately missing from online tex-k mailing list archive. --karl]
 
 I found a TFM file that TeX rejects, while TFtoPL accepts the same file
 without any diagnostic. That seems inconsistent with the guarantees in the
