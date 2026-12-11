@@ -6,6 +6,7 @@
   - \pdfdest of type xyz, fith, fitv, fitbh or fitbv inside
     \pdfsetmatrix (e.g., \scalebox, \rotatebox) could be moved by
     values left over in node memory (github issue #103).
+  - more validity checks for subfont (.sfd) files (r81530).
 
 - performance:
   - use getc_unlocked as with XeTeX and Kpathsea (r80886).

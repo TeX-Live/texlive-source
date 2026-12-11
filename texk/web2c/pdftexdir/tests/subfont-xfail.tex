@@ -1,0 +1,6 @@
+% Public domain. Companion to subfont.test: sfdbad.sfd writes to
+% charcode index 255 and then past the end of the 256-entry array.
+\catcode`\{=1 \catcode`\}=2
+\pdfoutput=1
+\pdfmapline{sfd@sfdbad@ <postV3.ttf}
+\end

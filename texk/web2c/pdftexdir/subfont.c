@@ -146,21 +146,26 @@ static sfd_entry *read_sfd(char *sfd_name)
             } else if (*p == 0) /* end of subfont */
                 break;
             if (sscanf(p, " %li %n", &i, &n) == 0)
-                pdftex_fail("invalid token:\n%s", p);
+                pdftex_fail("read_sfd: invalid token:\n%s", p);
             p += n;
             if (*p == ':') {    /* offset */
+                if (i < 0 || i > 255)
+                    pdftex_fail("read_sfd: subfont offset index %ld out of range", (long)i);
                 k = i;
                 p++;
             } else if (*p == '_') {     /* range */
                 if (sscanf(p + 1, " %li %n", &j, &n) == 0)
-                    pdftex_fail("invalid token:\n%s", p);
-                if (i > j || k + (j - i) > 255)
-                    pdftex_fail("invalid range:\n%s", p);
+                    pdftex_fail("read_sfd: invalid token:\n%s", p);
+                if (i > j || k < 0 || k + (j - i) > 255)
+                    pdftex_fail("read_sfd: invalid range:\n%s", p);
                 while (i <= j)
                     sf->charcodes[k++] = i++;
                 p += n + 1;
-            } else              /* codepoint */
+            } else {            /* codepoint */
+                if (k < 0 || k > 255)
+                    pdftex_fail("read_sfd: subfont charcode index %ld out of range", (long)k);
                 sf->charcodes[k++] = i;
+            }
         }
     }
     sfd_close();

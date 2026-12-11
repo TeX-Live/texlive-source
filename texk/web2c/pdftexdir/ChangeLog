@@ -1,3 +1,14 @@
+2026-12-11  Deus Rex  <research@deusrex.ai>
+
+	* subfont.c (read_sfd): check for indexes being out of range;
+	prepend read_sfd: to all error messages.
+	* am/pdftex.am (pdftex_tests): add new subfont.test and subfont.log.
+	* tests/sfdbad.sfd,
+	* tests/sfdok.sfd,
+	* tests/subfont-ok.tex,
+	* tests/subfont-xfail.tex,
+	* tests/subfont.test: new test and auxiliary files.
+
 2026-11-27  Norbert Preining  <norbert@preining.info>
 
 	* tests/destmatrix.test, tests/destmatrix.tex: new test for

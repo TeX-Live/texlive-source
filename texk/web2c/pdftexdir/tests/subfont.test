@@ -1,0 +1,35 @@
+#! /bin/sh -vx
+# $Id$
+# Public domain. Originally written by Deus Rex research team, 2026.
+# read_sfd() must reject an out-of-range charcode index in a .sfd file
+# instead of writing past charcodes[256].
+
+: ${BinDir=.}
+: ${ExeExt=}
+
+LC_ALL=C; export LC_ALL;  LANGUAGE=C; export LANGUAGE
+
+# running in Build/source/Work/texk/web2c
+# srcdir  is Build/source/texk/web2c
+: ${srcdir=../../../texk/web2c}
+TEXMFCNF=$srcdir/../kpathsea; export TEXMFCNF
+TEXMFDOTDIR=$srcdir/pdftexdir/tests; export TEXMFDOTDIR # fonts, sfd, inputs
+
+: ${testengine=pdftex}
+
+# should succeed.
+$BinDir/$testengine$ExeExt -ini --interaction=nonstopmode subfont-ok.tex \
+|| exit 1
+
+# should fail with an error (from subfont.c), not crash (or succeed).
+outfile=subfont-xfail.out
+$BinDir/$testengine$ExeExt -ini --interaction=nonstopmode subfont-xfail.tex \
+>$outfile 2>&1
+status=$?
+test $status -eq 0 && exit 2
+#
+if grep 'pdftex.*read_sfd:' $outfile >/dev/null; then :; else
+  exit 3
+fi
+
+exit 0

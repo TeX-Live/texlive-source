@@ -1,7 +1,7 @@
 ## $Id$
 ## texk/web2c/pdftexdir/am/pdftex.am: Makefile fragment for pdfTeX.
 ##
-## Copyright 2016-2025 Karl Berry <tex-live@tug.org>
+## Copyright 2016-2026 Karl Berry <tex-live@tug.org>
 ## Copyright 2009-2015 Peter Breitenlohner <tex-live@tug.org>
 ## You may freely use, modify and/or distribute this file.
 
@@ -109,6 +109,7 @@ pdftex_tests = pdftexdir/wprob.test pdftexdir/pdftex.test \
   pdftexdir/pdfimage.test pdftexdir/jpgcopy.test pdftexdir/pdfobjfile.test \
   pdftexdir/expanded.test \
   pdftexdir/tests/cnfline.test pdftexdir/tests/partoken.test \
+  pdftexdir/tests/subfont.test \
   pdftexdir/wcfname.test pdftexdir/tests/pdfreuse.test
 pdftex_tests += pdftexdir/tests/fileread.test
 pdftex_tests += pdftexdir/tests/mapnumber.test
@@ -118,6 +119,7 @@ pdftexdir/wprob.log pdftexdir/pdftex.log \
   pdftexdir/pdfimage.log pdftexdir/jpgcopy.log pdftexdir/pdfobjfile.log \
   pdftexdir/expanded.log \
   pdftexdir/tests/cnfline.log pdftexdir/tests/partoken.log \
+  pdftexdir/tests/subfont.log \
   pdftexdir/wcfname.log pdftexdir/tests/pdfreuse.log: pdftex$(EXEEXT)
 pdftexdir/tests/fileread.log: pdftex$(EXEEXT)
 pdftexdir/tests/mapnumber.log: pdftex$(EXEEXT)
@@ -159,6 +161,11 @@ DISTCLEANFILES += cnfline.log
 ## partoken.test
 EXTRA_DIST += tests/partoken-ok.tex tests/partoken-xfail.tex
 DISTCLEANFILES += partoken-ok.log partoken-xfail.log
+
+## subfont.test
+EXTRA_DIST += pdftexdir/tests/subfont-ok.tex pdftexdir/tests/subfont-xfail.tex \
+	pdftexdir/tests/sfdok.sfd pdftexdir/tests/sfdbad.sfd
+DISTCLEANFILES += subfont-ok.log subfont-xfail.log
 
 ## wcfname.test
 DISTCLEANFILES += pdftests/fn*.*
