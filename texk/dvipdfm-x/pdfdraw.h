@@ -119,6 +119,7 @@ extern void   pdf_dev_itransform    (pdf_coord *p, const pdf_tmatrix *M);
 
 extern int    pdf_dev_gsave         (void);
 extern int    pdf_dev_grestore      (void);
+extern void   pdf_dev_reset_color_after_grestore (void);
 
 /* Requires from mpost.c because new MetaPost graphics must initialize
  * the current gstate. */

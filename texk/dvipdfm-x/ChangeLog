@@ -1,3 +1,24 @@
+2026-12-11  Munehiro Yamamoto  <munepixyz@gmail.com>
+
+	After Q, reinstall the pdf:color color only if the pdf:color
+	stack was changed between q and Q.  Colors set before q by
+	pdfcolorstack specials or raw PDF literals now stay in effect
+	after Q, as in pdfTeX.
+
+	* pdfcolor.c (color_stack): new field serial.
+	(pdf_color_clear_stack, pdf_color_set): set it.
+	(pdf_color_pop): move it with the entries.
+	(pdf_color_get_signature): new.
+	* pdfcolor.h: declare it.
+	* pdfdraw.c (pdf_gstate): new field color_sig.
+	(pdf_dev_gsave): record the signature.
+	(pdf_dev_reset_color_after_grestore): new.
+	* pdfdraw.h: declare it.
+	* spc_pdfm.c (spc_handler_pdfm_etrans, spc_handler_pdfm_econtent),
+	* spc_xtx.c (spc_handler_xtx_grestore): use it.
+	Report by Joseph Wright,
+	https://tug.org/pipermail/dvipdfmx/2021-March/000254.html.
+
 2026-10-13  Norbert Preining  <norbert@preining.info>
 
 	* bmpimage.c (bmp_include_image): reject non-positive sizes and

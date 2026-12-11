@@ -1052,7 +1052,7 @@ spc_handler_pdfm_etrans (struct spc_env *spe, struct spc_arg *args)
    * we make no assumptions about what fonts. We act like we are
    * starting a new page.
    */
-  pdf_dev_reset_color(0);
+  pdf_dev_reset_color_after_grestore();
   pdf_dev_reset_xgstate(0);
 
   return 0;
@@ -1612,7 +1612,7 @@ spc_handler_pdfm_econtent (struct spc_env *spe, struct spc_arg *args)
 {
   spc_pop_coord(spe);
   pdf_dev_grestore();
-  pdf_dev_reset_color(0);
+  pdf_dev_reset_color_after_grestore();
   pdf_dev_reset_xgstate(0);
 
   return 0;

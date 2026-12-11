@@ -938,6 +938,11 @@ typedef struct pdf_gstate_
   int       flags;
 
   pdf_obj  *extgstate;
+
+  /* Signature of the pdf:color color stack at the time of the last
+   * gsave done while this state was the current one.
+   */
+  unsigned long color_sig;
 } pdf_gstate;
 
 static dpx_stack gs_stack;
@@ -967,6 +972,8 @@ init_a_gstate (pdf_gstate *gs)
   init_a_path(&gs->path);
 
   gs->extgstate  = NULL;
+
+  gs->color_sig  = 0;
 
   return;
 }
@@ -1017,6 +1024,8 @@ copy_a_gstate (pdf_gstate *gs1, pdf_gstate *gs2)
   pdf_color_copycolor(&gs1->strokecolor, &gs2->strokecolor);
 
   gs1->extgstate  = gs2->extgstate ? pdf_link_obj(gs2->extgstate) : NULL;
+
+  gs1->color_sig  = gs2->color_sig;
 
   return;
 }
@@ -1211,6 +1220,10 @@ pdf_dev_gsave (void)
   pdf_gstate *gs0, *gs1;
 
   gs0 = dpx_stack_top(&gs_stack);
+  /* Remember the pdf:color stack at "q" so that we can tell after "Q"
+   * whether a color change made inside the block must be propagated.
+   */
+  gs0->color_sig = pdf_color_get_signature();
   gs1 = NEW(1, pdf_gstate);
   init_a_gstate(gs1);
   copy_a_gstate(gs1, gs0);
@@ -1219,6 +1232,26 @@ pdf_dev_gsave (void)
   pdf_doc_add_page_content(" q", 2);  /* op: q */
 
   return 0;
+}
+
+/*
+ * To be called right after a grestore (pdf:etrans, pdf:econtent,
+ * x:grestore).  Q has already restored the color that was visible at
+ * the matching q.  Reinstalling the pdf:color stack color is needed
+ * only if that stack was changed inside the q/Q block (e.g. an
+ * unbalanced pdf:bcolor), which is what the unconditional reinstall
+ * used to be for.  Doing it unconditionally overrode colors set by
+ * pdfcolorstack specials or raw PDF literals before the q, which pdfTeX
+ * keeps after Q.
+ */
+void
+pdf_dev_reset_color_after_grestore (void)
+{
+  pdf_gstate *gs = dpx_stack_top(&gs_stack);
+
+  if (gs && gs->color_sig == pdf_color_get_signature())
+    return;
+  pdf_dev_reset_color(1);
 }
 
 int

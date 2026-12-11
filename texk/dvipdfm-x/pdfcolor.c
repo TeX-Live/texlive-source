@@ -439,9 +439,19 @@ static struct {
   pdf_color stroke[DEV_COLOR_STACK_MAX];
   pdf_color fill[DEV_COLOR_STACK_MAX];
   int       source[DEV_COLOR_STACK_MAX]; /* PDF_COLOR_SOURCE_DVIPS or _BCOLOR */
+  /* Unique serial number of each entry (see pdf_color_get_signature). */
+  unsigned long serial[DEV_COLOR_STACK_MAX];
 } color_stack = {
   0,
 };
+
+static unsigned long color_serial = 0;
+
+unsigned long
+pdf_color_get_signature (void)
+{
+  return color_stack.serial[color_stack.current];
+}
 
 void
 pdf_color_clear_stack (void)
@@ -458,6 +468,7 @@ pdf_color_clear_stack (void)
   color_stack.current = 0;
   pdf_color_black(color_stack.stroke);
   pdf_color_black(color_stack.fill);
+  color_stack.serial[0] = ++color_serial;
   return;
 }
 
@@ -470,6 +481,7 @@ pdf_color_set (pdf_color *sc, pdf_color *fc)
     RELEASE(color_stack.fill[color_stack.current].spot_color_name);
   pdf_color_copycolor(&color_stack.stroke[color_stack.current], sc);
   pdf_color_copycolor(&color_stack.fill[color_stack.current], fc);
+  color_stack.serial[color_stack.current] = ++color_serial;
   pdf_dev_reset_color(1);
 }
 
@@ -542,6 +554,7 @@ pdf_color_pop (int source)
       pdf_color_copycolor(&color_stack.stroke[j], &color_stack.stroke[j+1]);
       pdf_color_copycolor(&color_stack.fill[j],   &color_stack.fill[j+1]);
       color_stack.source[j] = color_stack.source[j+1];
+      color_stack.serial[j] = color_stack.serial[j+1];
     }
     /* Free and clear the abandoned top slot. */
     if (color_stack.stroke[color_stack.current].spot_color_name) {

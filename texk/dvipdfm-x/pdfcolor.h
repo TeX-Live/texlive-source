@@ -117,6 +117,13 @@ extern void     pdf_color_pop   (int source);
 extern void     pdf_color_clear_stack (void);
 extern void     pdf_color_get_current (pdf_color **sc, pdf_color **fc);
 
+/* Identifies the current top entry of the color stack.  It changes on
+ * every push or set and is restored by the matching pop, so that
+ * pdf_dev_reset_color_after_grestore() can tell whether the stack was
+ * changed between q and Q.
+ */
+extern unsigned long pdf_color_get_signature (void);
+
 #if 0
 /* Reinstall color */
 extern void     pdf_dev_preserve_color(void);
