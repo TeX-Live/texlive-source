@@ -1,4 +1,7 @@
-2026-12-9   Martin Ruckert <martin.ruckert@hm.edu>
+2026-12-12   Martin Ruckert <martin.ruckert@hm.edu>
+	* hitex.w Fixing compilation error and warnings
+
+2026-12-11   Martin Ruckert <martin.ruckert@hm.edu>
 	* hitex.w Fixing bug in \lowercase and \uppercase
 
 2026-12-9   Martin Ruckert <martin.ruckert@hm.edu>
