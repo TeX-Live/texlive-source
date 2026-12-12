@@ -1,3 +1,4 @@
+% $Id$
 % mf.ch for C compilation with web2c, derived from various other change
 % files: INITEX.CH for Berkeley Unix TeX 1.1 (by Howard Trickey and
 % Pavel Curtis), by Paul Richards.  web2c modifications by Tim Morgan, et al.
@@ -1836,7 +1837,7 @@ if x<>mem_top then goto off_base;
 undump_int(x);
 if x<>@"57324D46 then goto off_base; {not a base file}
 undump_int(x);
-if (x<0) or (x>256) then goto off_base; {corrupted base file}
+if (x<=0) or (x>256) then goto off_base; {corrupted base file}
 base_engine:=xmalloc_array(text_char, x);
 undump_things(base_engine[0], x);
 base_engine[x-1]:=0; {force string termination, just in case}

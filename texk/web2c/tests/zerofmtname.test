@@ -1,0 +1,50 @@
+#!/bin/sh -vx
+# $Id$
+# Public domain. If a .fmt/.base file says the engine name is length 0,
+# abort rather than crash. From doogwoo, 10oct26,
+# https://tug.org/pipermail/tex-k/2026-October/004396.html
+# 
+# Although we should make two different tests, one for mf and one for tex,
+# we don't bother. Just run whichever we have binaries for.
+
+BinDir=${BinDir:-.}
+ExeExt=${ExeExt:-}
+_tex=$BinDir/tex$ExeExt
+_mf=$BinDir/mf$ExeExt
+
+# in case we're invoked standalone instead of from make.
+test -z "$srcdir" && srcdir=`cd \`dirname $0\`/.. && pwd` # web2c/
+TEXMFCNF=$srcdir/../kpathsea; export TEXMFCNF
+
+badfmt=$srcdir/tests/zerofmt
+badbase=$srcdir/tests/zerobase
+
+# tex
+if test -r $_tex; then
+  if $_tex -ini \&$badfmt \\end </dev/null >zerofmt.out 2>&1; then
+    echo "$0: TeX should not have succeeded." >&2
+    exit 1
+  elif grep was.written.by zerofmt.out >/dev/null; then
+    echo "$0: TeX should not have read the engine name:" >&2
+    cat zerofmt.out >&2
+    exit 2
+  else
+    :
+  fi
+fi
+
+# mf
+if test -r $_mf; then
+  if $_mf -ini \&$badbase end </dev/null >zerobase.out 2>&1; then
+    echo "$0: MF should not have succeeded." >&2
+    exit 3
+  elif grep was.written.by zerobase.out >/dev/null; then
+    echo "$0: MF should not have read the engine name:" >&2
+    cat zerobase.out >&2
+    exit 4
+  else
+    :
+  fi
+fi
+
+exit 0

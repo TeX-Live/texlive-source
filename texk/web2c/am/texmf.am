@@ -79,10 +79,12 @@ DISTCLEANFILES += $(nodist_tex_SOURCES) tex-final.ch tex-web2c \
 #
 tex_tests = triptest.test tests/fontgap.test tests/outputdir.test \
   tests/tex-closeout.test \
+  tests/zerofmtname.test \
   tests/write18-quote-test.pl
 triptest.log: tex$(EXEEXT) dvitype$(EXEEXT) pltotf$(EXEEXT) tftopl$(EXEEXT)
 fontgap.log: tex$(EXEEXT) tftopl$(EXEEXT)
 tests/outputdir.log tests/tex-closeout.log \
+  tests/zerofmtname.log \
   tests/write18-quote-test.log: tex$(EXEEXT)
 EXTRA_DIST += $(tex_tests)
 EXTRA_DIST += tests/write18-quote.tex

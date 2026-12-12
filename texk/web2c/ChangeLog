@@ -1,3 +1,13 @@
+2026-12-12  Dongwoo Jeong  <doogwoo@gmail.com>
+
+	* tex.ch (format_engine),
+	* mf.ch (base_engine): abort if engine name length is zero.
+	* tests/zerofmtname.test,
+	* tests/zerobase.base,
+	* tests/zerofmt.fmt: new test and auxiliary files.
+	* am/texmf.am (tex_tests): add it.
+	https://tug.org/pipermail/tex-k/2026-October/004396.html
+
 2026-11-24  Karl Berry  <karl@freefriends.org>
 
 	* tftopl.ch ([78] l.1258): complain if spurious values
