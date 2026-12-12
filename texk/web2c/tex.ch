@@ -278,7 +278,7 @@ versions of the program.
 @!inf_font_max = 50; {could be smaller, but why?}
 
 @!inf_pool_size = 32000;
-@!sup_pool_size = 40000000;
+@!sup_pool_size = 2147483639; {maximum value allowed by Web2C's \.{tangle}}
 @!inf_pool_free = 1000;
 @!sup_pool_free = sup_pool_size;
 @!inf_string_vacancies = 8000;

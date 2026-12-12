@@ -1,0 +1,56 @@
+#!/bin/sh -vx
+# $Id$
+# Public domain. Check the maximum value for sup_pool_size.
+# Nasser reported this overflow:
+# https://tug.org/pipermail/tex4ht/2026q3/003876.html
+
+BinDir=${BinDir:-.}
+ExeExt=${ExeExt:-}
+_tex=$BinDir/tex$ExeExt
+
+two_31_minus_one=2147483647
+two_31=2147483648 # Bad value (-2147483648) ... for pool_size
+two_32=4294967296 # Bad value (0)
+two_32_plus_one=4294967297 # accepted, probably as 1
+
+# sup_pool_size is used directly only when undumping from a fmt file. We
+# don't try to test that. Instead, we just use up all string space and
+# see what the error message is. Since sup_pool_size is also used as
+# sup_pool_free and possibly related to other "constant" computations,
+# this suffices, and is probably the cause of the original problem.
+# 
+# This test takes quite a while to run, so we don't bother to include it
+# in the test suite.
+
+# (ini)tex file to use up all string space.
+cat >sup-pool.tex <<'END_SUP_POOL'
+\catcode`\{=1 \catcode`\}=2 \catcode`\#=6
+%
+\def\chunk{aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa}
+\edef\prefix{\chunk\chunk\chunk\chunk\chunk\chunk\chunk\chunk\chunk\chunk}
+%
+\def\loop#1\repeat{\def\body{#1}\iterate}
+\def\iterate{\body \let\next\iterate \else\let\next\relax\fi \next}
+\let\repeat=\fi % this makes \loop...\if...\repeat skippable
+%
+\count0=0
+\loop
+  \advance\count0 by 1
+  \expandafter\def\csname\prefix\romannumeral\count0\endcsname{}%
+\iftrue\repeat
+\end
+END_SUP_POOL
+
+# without max_strings and hash_extra, those run out first.
+  max_strings=5000001 \
+  hash_extra=20000000 \
+  pool_size=$two_31_minus_one \
+$_tex -ini sup-pool.tex
+# ! TeX capacity exceeded, sorry [pool size=2147459098].
+
+# should exit with bad status.
+if test $? -eq 0; then
+  exit 1
+else
+  exit 0
+fi

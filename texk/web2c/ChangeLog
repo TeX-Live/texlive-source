@@ -1,3 +1,12 @@
+2026-12-12  Karl Berry  <karl@freefriends.org>
+
+	* tex.ch (sup_pool_size): increase to 2147483639,
+	which is the maximum constant value allowed by (web2c)'s tangle.
+	Since it's just a bound, not an array size, we can max it out.
+	* tests/sup-pool.test: new script to exercise sup_pool_size
+	(not installed in the Makefiles). Report from Nasser,
+	https://tug.org/pipermail/tex4ht/2026q3/003876.html
+
 2026-12-12  Dongwoo Jeong  <doogwoo@gmail.com>
 
 	* tex.ch (format_engine),
