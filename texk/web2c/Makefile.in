@@ -2785,8 +2785,9 @@ am__EXEEXT_42 = bibtex.test dvicopy.test dvitype.test gftodvi.test \
 	pktype.test pltotf.test pooltype.test tftopl.test vftovp.test \
 	vptovf.test weave.test twill.test
 am__EXEEXT_43 = $(am__EXEEXT_42) tests/bibtex-openout-test.pl \
-	tests/bibtex-longline-test.pl tests/bibtex-mem.test \
-	tests/bibtex-bigauth.test tests/bibtex-auxinclude.test
+	tests/bibtex-longline-test.pl tests/bibtex-suffix.test \
+	tests/bibtex-mem.test tests/bibtex-bigauth.test \
+	tests/bibtex-auxinclude.test
 @WEB_TRUE@am__EXEEXT_44 = $(am__EXEEXT_43)
 TEST_SUITE_LOG = test-suite.log
 am__test_logs1 = $(TESTS:=.log)
@@ -3913,8 +3914,9 @@ web_programs = bibtex dvicopy dvitype gftodvi gftopk gftype mft \
 	weave twill
 
 web_tests = $(web_programs:=.test) tests/bibtex-openout-test.pl \
-	tests/bibtex-longline-test.pl tests/bibtex-mem.test \
-	tests/bibtex-bigauth.test tests/bibtex-auxinclude.test
+	tests/bibtex-longline-test.pl tests/bibtex-suffix.test \
+	tests/bibtex-mem.test tests/bibtex-bigauth.test \
+	tests/bibtex-auxinclude.test
 nodist_bibtex_SOURCES = bibtex.c bibtex.h
 nodist_dvicopy_SOURCES = dvicopy.c dvicopy.h
 nodist_dvitype_SOURCES = dvitype.c dvitype.h
@@ -21703,6 +21705,7 @@ bibtex-web2c: bibtex.p $(web2c_depend) web2c/cvtbib.sed
 bibtex.p: tangle$(EXEEXT) bibtex.web bibtex.ch
 	$(tangle) bibtex bibtex
 bibtex.log tests/bibtex-openout-test.log tests/bibtex-longline-test.log \
+	tests/bibtex-suffix.log \
 	tests/bibtex-mem.log \
 	tests/bibtex-bigauth.log \
 	tests/bibtex-auxinclude.log: bibtex$(EXEEXT)
