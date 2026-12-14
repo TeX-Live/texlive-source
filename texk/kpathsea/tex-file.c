@@ -1056,20 +1056,22 @@ kpathsea_find_file_generic (kpathsea kpse, const_string const_name,
     }
   }
 
-  /* Does NAME already end in a possible suffix?  */
+  /* Does NAME already end in a possible suffix?  Check
+     case-insensitively, since a file like foo.TeX or bar.Bst should
+     presumably be treated like .tex or .bst.  */
   name_len = strlen (name);
   if (FMT_INFO.suffix) {
     for (ext = FMT_INFO.suffix; !has_potential_suffix && *ext; ext++) {
       unsigned suffix_len = strlen (*ext);
       has_potential_suffix = (name_len >= suffix_len
-          && FILESTRCASEEQ (*ext, name + name_len - suffix_len));
+          && strcasecmp (*ext, name + name_len - suffix_len) == 0);
     }
   }
   if (!has_potential_suffix && FMT_INFO.alt_suffix) {
     for (ext = FMT_INFO.alt_suffix; !has_potential_suffix && *ext; ext++) {
       unsigned suffix_len = strlen (*ext);
       has_potential_suffix = (name_len >= suffix_len
-          && FILESTRCASEEQ (*ext, name + name_len - suffix_len));
+          && strcasecmp (*ext, name + name_len - suffix_len) == 0);
     }
   }
 

@@ -1,0 +1,41 @@
+#! /bin/sh -vx
+# $Id$
+# Public domain. Originally written 2026, karl Berry.
+# Test BibTeX's appending of extensions.
+
+BinDir=${BinDir:-.}
+ExeExt=${ExeExt:-}
+_bibtex=$BinDir/bibtex$ExeExt
+
+# in case we're invoked standalone instead of from make.
+test -z "$srcdir" && srcdir=`cd \`dirname $0\`/.. && pwd`
+
+# No need for warnings about missing texmf.cnf, define what we need.
+KPATHSEA_WARNING=0; export KPATHSEA_WARNING
+BIBINPUTS=.; export BIBINPUTS
+BSTINPUTS=.; export BSTINPUTS
+
+# Our normal setting. It applies only to . and other non-!! lookups,
+# i.e., not texmf-dist.
+texmf_casefold_search=1; export texmf_casefold_search
+
+tst=bibsuffixtest
+rm -f $tst*
+
+cat >$tst.aux <<TEST_AUX
+\\citation{*}
+\\bibdata{$tst.Bib}
+\\bibstyle{$tst.Bst}
+TEST_AUX
+
+touch $tst.BIB $tst.BST
+
+$_bibtex $tst || exit 1
+
+# Hoping to match:
+#   The style file: bibsuffixtest.Bst
+# It reports the name as searched for, rather than the name as found,
+# when differing by case. Arguably wrong, but not worth changing.
+grep $tst.Bst\$ $tst.blg || exit 2
+
+exit 0

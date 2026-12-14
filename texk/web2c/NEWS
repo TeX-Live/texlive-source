@@ -8,6 +8,15 @@ See also */NEWS, */ChangeLog, etc.
 
 * Performance: use getc_unlocked as with XeTeX and Kpathsea (r80887).
 
+* All extensions, for all formats, are now checked for
+  case-insensitively when deciding whether to add an extension; e.g., an
+  input name like foo.Bst will not try to look up foo.Bst.bst (kpathsea
+  change).
+
+* BibTeX: do not tack on the .bst extension when printing the style name
+  if .bst already ends the name (case-insensitively). The similar check
+  for printing the .bib extenion is also case-insensitive.
+
 * tftopl: additional check for invalid tfm files which TeX rejected as of 2020.
 
 

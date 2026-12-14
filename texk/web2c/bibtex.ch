@@ -885,6 +885,7 @@ function str_ends_with (@!s:str_number; @!ext:str_number) : boolean;
 var i : integer;
     str_idx,ext_idx   : integer;
     str_char,ext_char : ASCII_code;
+    str_char_lc,ext_char_lc: ASCII_code;
 begin
   str_ends_with := false;
   if (length (ext) > length (s)) then
@@ -894,7 +895,22 @@ begin
   while (ext_idx >= 0) do begin {|>=| so we check the |'.'| char.}
     str_char := str_pool[str_start[s]+str_idx];
     ext_char := str_pool[str_start[ext]+ext_idx];
-    if (str_char <> ext_char) then
+    str_char_lc := str_char;
+    
+    {laboriously convert an uppercase |str_char| to lc}
+    if (str_char >= "A") and (str_char <= "Z") then
+      str_char_lc := str_char + case_difference
+    else
+      str_char_lc := str_char;
+
+    {same, for |ext_char|}
+    if (ext_char >= "A") and (ext_char <= "Z") then
+      ext_char_lc := ext_char + case_difference
+    else
+      ext_char_lc := ext_char;
+
+    {now we can compare}
+    if (str_char_lc <> ext_char_lc) then
       return;
     decr (str_idx);
     decr (ext_idx);
@@ -988,7 +1004,7 @@ else begin
 end;
 @z
 
-@x [128] Add log_pr_bst_name.
+@x [128] maybe omit extension in print_bst_name; add log_pr_bst_name.
 procedure print_bst_name;
 begin
 print_pool_str (bst_str);
@@ -999,7 +1015,8 @@ end;
 procedure print_bst_name;
 begin
 print_pool_str (bst_str);
-print_pool_str (s_bst_extension);
+if not str_ends_with (bst_str, s_bst_extension) then
+  print_pool_str (s_bst_extension);
 print_newline;
 end;
 @#

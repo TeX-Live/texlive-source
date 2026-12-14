@@ -1,3 +1,14 @@
+2026-12-13  Karl Berry  <karl@freefriends.org>
+
+	* bibtex.ch (str_ends_with): check case-insensitively.
+	(print_bst_name): do not print the s_bst_extension if
+	bst_str already ends with it.
+	* tests/bibtex-suffix.test: new test.
+	* am/web.am (web_tests): add bibtex-suffix.test.
+	(bibtex-suffix.log): depend on bibtex.
+	See companion kpathsea changes. Report from Ji Luo,
+	https://tug.org/pipermail/biblio/2026q4/000081.html
+
 2026-12-12  Karl Berry  <karl@freefriends.org>
 
 	* tex.ch (sup_pool_size): increase to 2147483639,

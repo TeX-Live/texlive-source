@@ -1,3 +1,11 @@
+2026-12-13  Karl Berry  <karl@freefriends.org>
+
+	* tex-file.c (kpathsea_find_file_generic): check for possible
+	extensions case-insensitively, with strcasecmp, instead of just
+	FILESTRCASEEQ. Especially with the advent of texmf_casefold_search,
+	it seems better to treat foo.TeX like foo.tex.
+	See companion web2c changes (for bibtex).
+
 2026-12-02 Luigi Scarso <luigi.scarso@gmail.com>
 
 	* tex-make.c: Added the condition !defined(_WASI_LUATEX)
