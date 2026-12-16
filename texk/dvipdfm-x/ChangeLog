@@ -1,3 +1,17 @@
+2026-12-16  Munehiro Yamamoto  <munepixyz@gmail.com>
+
+	On color stack overflow, ignore the pop of an ignored push too.
+	Before, the pop removed the entry below and the following text
+	got the wrong color.
+	* pdfcolor.c (color_stack): new field ignored.
+	(color_stack_set_top): new, from pdf_color_set.
+	(pdf_color_push): count ignored pushes; ignore further pushes
+	while any is pending.  Warn only once per overflow.
+	(pdf_color_pop): ignore the pop of an ignored push.
+	(pdf_color_set): ignore while an ignored push is on top.
+	(pdf_color_clear_stack): reset the counts.
+	Report by Explorer, https://tex.stackexchange.com/q/768010.
+
 2026-12-11  Munehiro Yamamoto  <munepixyz@gmail.com>
 
 	After Q, reinstall the pdf:color color only if the pdf:color
