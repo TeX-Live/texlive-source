@@ -1194,9 +1194,17 @@ The rules for pop and \code{Q} are the same as in pdf\TeX:
   by a \code{pdf:bcolor} without the matching \code{pdf:ecolor}.
   A color set before \code{q} by a \code{pdfcolorstack} or
   \code{pdf:code} special stays in effect after \code{Q}.
-  Up to \TeX\ Live 2026, the color of the first stack was always written
+  Until \TeX\ Live 2027, the color of the first stack was always written
   again after \code{Q}.
 \end{itemize}
+Unlike in pdf\TeX, the first stack holds at most 127 colors besides the
+default one; the others have no limit.
+A push beyond the limit is ignored with a warning, and so is its pop,
+so the colors below it stay as they were.
+While such a push is on the stack, all other pushes, and \code{pdf:scolor}
+specials, are ignored too.
+Until \TeX\ Live 2027, the pop of an ignored push removed the color
+below it.
 
 \subsection{ToUnicode Special}
 

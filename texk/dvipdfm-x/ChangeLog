@@ -15,6 +15,8 @@
 	regression test.
 	* Makefile.am (TESTS): add dvipdfmx-colorovf.test.
 	* Makefile.in: regenerate.
+	* doc/dvipdfmx.tex (Color Stacks): document the limit; say
+	"Until TeX Live 2027" instead of the ambiguous "Up to 2026".
 
 2026-12-11  Munehiro Yamamoto  <munepixyz@gmail.com>
 
