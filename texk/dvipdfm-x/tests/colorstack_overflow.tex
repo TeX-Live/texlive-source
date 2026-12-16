@@ -1,0 +1,32 @@
+% tests/colorstack_overflow.tex  (plain TeX; needs only cmr10)
+% Compile: tex colorstack_overflow
+%
+% Regression test: a pop of a push ignored on color stack overflow must
+% be ignored too.  dvipdfmx used to ignore the push but not its pop, so
+% the pop removed the entry below and the following text got the wrong
+% color (https://tex.stackexchange.com/q/768010).
+%
+% The color stack of dvipdfmx holds 127 entries above the default one.
+% 126 red pushes and one 0.33 gray push fill it.  The following
+% pdf:bcolor and color push are ignored, and so must be their pops:
+% nothing is written between the markers "0.111 w" and "0.222 w".
+% The next pop removes the 0.33 gray entry, so "1 0 0 rg" is written
+% between "0.222 w" and "0.333 w".
+\nopagenumbers
+\count255=0
+\loop\special{color push rgb 1 0 0}%
+  \advance\count255 by 1 \ifnum\count255<126 \repeat
+\special{color push gray 0.33}%
+\noindent A%
+\special{pdf:bcolor [0.5]}%
+\special{color push gray 0}%
+\special{pdf:code 0.111 w}B%
+\special{color pop}%
+\special{pdf:ecolor}%
+\special{pdf:code 0.222 w}C%
+\special{color pop}%
+\special{pdf:code 0.333 w}D%
+\count255=0
+\loop\special{color pop}%
+  \advance\count255 by 1 \ifnum\count255<126 \repeat
+\bye

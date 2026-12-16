@@ -11,6 +11,10 @@
 	(pdf_color_set): ignore while an ignored push is on top.
 	(pdf_color_clear_stack): reset the counts.
 	Report by Explorer, https://tex.stackexchange.com/q/768010.
+	* dvipdfmx-colorovf.test, tests/colorstack_overflow.{tex,dvi}:
+	regression test.
+	* Makefile.am (TESTS): add dvipdfmx-colorovf.test.
+	* Makefile.in: regenerate.
 
 2026-12-11  Munehiro Yamamoto  <munepixyz@gmail.com>
 

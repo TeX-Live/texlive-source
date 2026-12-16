@@ -1,0 +1,64 @@
+#! /bin/sh -vx
+# $Id$
+# Copyright 2026 Munehiro Yamamoto <munepixyz@gmail.com>
+# You may freely use, modify and/or distribute this file.
+#
+# Regression test for pops of pushes ignored on color stack overflow
+# (see tests/colorstack_overflow.tex).
+#
+# The stack is filled up to its limit, then a pdf:bcolor and a
+# color push are ignored.  Their pops must be ignored too, so no color
+# is written between the markers "0.111 w" and "0.222 w".  The next
+# pop removes the last real entry (0.33 gray), so "1 0 0 rg" must be
+# written between "0.222 w" and "0.333 w".
+
+BinDir=${BinDir:-.}
+ExeExt=${ExeExt:-}
+_xdvipdfmx=$BinDir/xdvipdfmx$ExeExt
+
+LC_ALL=C; export LC_ALL;  LANGUAGE=C; export LANGUAGE
+TEXMFCNF=$srcdir/../kpathsea
+TFMFONTS="$srcdir/tests;$srcdir/data"
+T1FONTS="$srcdir/tests;$srcdir/data"
+TEXFONTMAPS="$srcdir/tests;$srcdir/data"
+DVIPDFMXINPUTS="$srcdir/tests;$srcdir/data"
+export TEXMFCNF TFMFONTS T1FONTS TEXFONTMAPS DVIPDFMXINPUTS
+
+failed=
+
+# Part of the file $1 between the strings $2 and $3.
+between () {
+	tr -d '\000' < "$1" | awk -v a="$2" -v b="$3" '
+		{ s = s $0 "\n" }
+		END { i = index(s, a); j = index(s, b)
+		      if (i > 0 && j > i) print substr(s, i, j - i) }'
+}
+
+rm -f colorstack_overflow.pdf
+
+echo "*** dvipdfmx: color stack overflow regression test"
+
+$_xdvipdfmx --dvipdfmx -v -z0 -f psfonts.map \
+	-o colorstack_overflow.pdf $srcdir/tests/colorstack_overflow.dvi \
+	|| failed="$failed colorovf-convert"
+
+if test -z "$failed"; then
+	s=`between colorstack_overflow.pdf '0.111 w' '0.222 w'`
+	if test -z "$s"; then
+		echo "FAIL: markers 0.111 w / 0.222 w not found"
+		failed="$failed colorovf-marker"
+	elif echo "$s" | grep ' rg' >/dev/null; then
+		echo "FAIL: color written by the pop of an ignored push: $s"
+		failed="$failed colorovf-ignored-pop"
+	fi
+	s=`between colorstack_overflow.pdf '0.222 w' '0.333 w'`
+	if echo "$s" | grep '1 0 0 rg' >/dev/null; then :; else
+		echo "FAIL: '1 0 0 rg' not written by the real pop: $s"
+		failed="$failed colorovf-real-pop"
+	fi
+fi
+
+test -z "$failed" && exit 0
+echo
+echo "failed tests:$failed"
+exit 1
