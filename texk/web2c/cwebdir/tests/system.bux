@@ -1,41 +1,41 @@
-@$memcmp "<string.h>" \zip@>
-@$strcat "<string.h>" \zip@>
-@$strcmp "<string.h>" \zip@>
-@$strcpy "<string.h>" \zip@>
-@$strlen "<string.h>" \zip@>
-@$strncmp "<string.h>" \zip@>
-@$strncpy "<string.h>" \zip@>
+@$memcmp "<string.h>" \&{int} (\,)@>
+@$strcat "<string.h>" \&{char} ${}{*}(\,){}$@>
+@$strcmp "<string.h>" \&{int} (\,)@>
+@$strcpy "<string.h>" \&{char} ${}{*}(\,){}$@>
+@$strlen "<string.h>" \&{size\_t} (\,)@>
+@$strncmp "<string.h>" \&{int} (\,)@>
+@$strncpy "<string.h>" \&{char} ${}{*}(\,){}$@>
 
 @$BUFSIZ "<stdio.h>" \zip@>
-@$fclose "<stdio.h>" \zip@>
-@$feof "<stdio.h>" \zip@>
-@$fflush "<stdio.h>" \zip@>
-@$fopen "<stdio.h>" \zip@>
-@$fprintf "<stdio.h>" \zip@>
-@$fputs "<stdio.h>" \zip@>
-@$fread "<stdio.h>" \zip@>
-@$fwrite "<stdio.h>" \zip@>
-@$printf "<stdio.h>" \zip@>
-@$putc "<stdio.h>" \zip@>
-@$putchar "<stdio.h>" \zip@>
-@$puts "<stdio.h>" \zip@>
-@$rename "<stdio.h>" \zip@>
-@$remove "<stdio.h>" \zip@>
-@$sprintf "<stdio.h>" \zip@>
-@$sscanf "<stdio.h>" \zip@>
+@$fclose "<stdio.h>" \&{int} (\,)@>
+@$feof "<stdio.h>" \&{int} (\,)@>
+@$fflush "<stdio.h>" \&{int} (\,)@>
+@$fopen "<stdio.h>" \&{FILE} ${}{*}(\,){}$@>
+@$fprintf "<stdio.h>" \&{int} (\,)@>
+@$fputs "<stdio.h>" \&{int} (\,)@>
+@$fread "<stdio.h>" \&{size\_t} (\,)@>
+@$fwrite "<stdio.h>" \&{size\_t} (\,)@>
+@$printf "<stdio.h>" \&{int} (\,)@>
+@$putc "<stdio.h>" \&{int} (\,)@>
+@$putchar "<stdio.h>" \&{int} (\,)@>
+@$puts "<stdio.h>" \&{int} (\,)@>
+@$rename "<stdio.h>" \&{int} (\,)@>
+@$remove "<stdio.h>" \&{int} (\,)@>
+@$sprintf "<stdio.h>" \&{int} (\,)@>
+@$sscanf "<stdio.h>" \&{int} (\,)@>
 @$stdout "<stdio.h>" \zip@>
 @$stderr "<stdio.h>" \zip@>
 
-@$exit "<stdlib.h>" \zip@>
+@$exit "<stdlib.h>" \&{void} (\,)@>
 
-@$isalpha "<ctype.h>" \zip@>
-@$isdigit "<ctype.h>" \zip@>
-@$islower "<ctype.h>" \zip@>
-@$isspace "<ctype.h>" \zip@>
-@$isupper "<ctype.h>" \zip@>
-@$isxdigit "<ctype.h>" \zip@>
-@$tolower "<ctype.h>" \zip@>
-@$toupper "<ctype.h>" \zip@>
+@$isalpha "<ctype.h>" \&{int} (\,)@>
+@$isdigit "<ctype.h>" \&{int} (\,)@>
+@$islower "<ctype.h>" \&{int} (\,)@>
+@$isspace "<ctype.h>" \&{int} (\,)@>
+@$isupper "<ctype.h>" \&{int} (\,)@>
+@$isxdigit "<ctype.h>" \&{int} (\,)@>
+@$tolower "<ctype.h>" \&{int} (\,)@>
+@$toupper "<ctype.h>" \&{int} (\,)@>
 
-@$gettext "<libintl.h>" \zip@>
-@$textdomain "<libintl.h>" \zip@>
+@$gettext "<libintl.h>" \&{char} ${}{*}(\,){}$@>
+@$textdomain "<libintl.h>" \&{char} ${}{*}(\,){}$@>
