@@ -1,3 +1,15 @@
+2026-12-18  Karl Berry  <karl@freefriends.org>
+
+	* xetex.web (conv_toks): declare i as integer instead of
+	small_number, so large \filedump offset values don't overflow
+	at 16 bits.
+	* tests/filedump.log: new file for expected result.
+	* tests/filedump.tex: add tests for large offset values.
+	* xetex-filedump.test: run the .tex file twice, check results.
+	From Ivana,
+	https://github.com/TeX-Live/texlive-source/issues/88
+	https://github.com/TeX-Live/texlive-source/pull/89
+
 2026-10-17  Karl Berry  <karl@freefriends.org>
 
 	* NEWS: mention bmp checking.
