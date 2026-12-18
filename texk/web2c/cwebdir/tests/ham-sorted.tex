@@ -68,7 +68,7 @@ ${}\\{printf}(\.{"\ \%ld"},\39\|v\MG\\{deg});{}$\2\6
 \]{GB\_\,GRAPH}20 \|{n} \&{long}
 \]{GB\_\,GRAPH}9 \\{name} \&{char} ${}{*}{}$
 \]{GB\_\,GRAPH}10 \\{next} \&{Arc} ${}{*}{}$
-\]"<stdio.h>" \\{printf} \zip
+\]"<stdio.h>" \\{printf} \&{int} (\,)
 \]{GB\_\,SAVE}4 \\{restore\_graph} \&{Graph} ${}{*}(\,){}$
 \]{GB\_\,GRAPH}10 \\{tip} \&{Vertex} ${}{*}{}$
 \]{GB\_\,GRAPH}9 \|{u} \&{util}
@@ -96,12 +96,12 @@ ${}\\{exit}({-}\T{1});{}$\6
 \mini
 \[1 \\{argc} \&{int}
 \[1 \\{argv} \&{char} ${}{*}[\,]{}$
-\]"<stdlib.h>" \\{exit} \zip
-\]"<stdio.h>" \\{fprintf} \zip
+\]"<stdlib.h>" \\{exit} \&{void} (\,)
+\]"<stdio.h>" \\{fprintf} \&{int} (\,)
 \[1 \|{g} \&{Graph} ${}{*}{}$
 \[1 \\{modulus} \&{int}
 \]{GB\_\,SAVE}4 \\{restore\_graph} \&{Graph} ${}{*}(\,){}$
-\]"<stdio.h>" \\{sscanf} \zip
+\]"<stdio.h>" \\{sscanf} \&{int} (\,)
 \]"<stdio.h>" \\{stderr} \zip
 }\FI
 
@@ -353,7 +353,7 @@ ${}\\{printf}(\.{"\%s\ "},\39\|u\MG\\{vert}\MG\\{name});{}$\2\6
 \[1 \|{g} \&{Graph} ${}{*}{}$
 \[1 \\{modulus} \&{int}
 \]{GB\_\,GRAPH}9 \\{name} \&{char} ${}{*}{}$
-\]"<stdio.h>" \\{printf} \zip
+\]"<stdio.h>" \\{printf} \&{int} (\,)
 \[1 \\{tmax} \&{Vertex} ${}{*}{}$
 \[1 \|{u} \&{register} \&{Vertex} ${}{*}{}$
 \[4 \\{vert} =\|w.\|V

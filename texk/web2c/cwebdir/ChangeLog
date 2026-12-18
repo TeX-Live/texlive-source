@@ -1,6 +1,10 @@
 2026-12-18  Andreas Scherer  <https://ascherer.github.io>
 
 	* tests/system.bux: Amend return types of standard C functions.
+	* tests/ham-sorted.tex,
+	* tests/ham.ref,
+	* tests/ham.sref,
+	* tests/ham.tex: Recreate test sources.
 
 2026-08-07  Andreas Scherer  <https://ascherer.github.io>
 
