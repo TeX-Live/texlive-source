@@ -1,0 +1,24 @@
+% tests/xgstate.tex  (plain TeX; needs only cmr10)
+% Compile: tex xgstate
+%
+% Regression test: the default of the ExtGState stack for text knockout
+% must be the initial value of PDF, /TK true.  dvipdfmx used /TK false,
+% so pdf:exgstate set /TK false when the stack got empty, and a pushed
+% /TK false was not set again at the beginning of the next page.
+%
+% dvipdfmx names the ExtGState resources in the order they are written:
+%   DPX_GS0  /TK true   first pdf:bxgstate
+%   DPX_GS1  /TK true   its pdf:exgstate, back to the default
+%   DPX_GS2  /TK false  second pdf:bxgstate
+%   DPX_GS3  /TK false  set again at the beginning of page 2
+%   DPX_GS4  /TK true   its pdf:exgstate, back to the default
+\nopagenumbers
+\noindent
+\special{pdf:bxgstate << /TK true >>}A\special{pdf:exgstate}%
+B%
+\special{pdf:bxgstate << /TK false >>}C
+\vfill\eject
+\noindent
+D\special{pdf:exgstate}%
+E
+\bye

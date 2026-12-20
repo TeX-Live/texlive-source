@@ -1,0 +1,60 @@
+#! /bin/sh -vx
+# $Id$
+# Copyright 2026 Munehiro Yamamoto <munepixyz@gmail.com>
+# You may freely use, modify and/or distribute this file.
+#
+# Regression test for the default of text knockout in the ExtGState
+# stack (see tests/xgstate.tex).
+#
+# The initial value of text knockout is true.  So pdf:exgstate must
+# set /TK true when the stack gets empty (DPX_GS1, DPX_GS4), and a
+# pushed /TK false must be set again at the beginning of the next
+# page (DPX_GS3, before the text "D").
+
+BinDir=${BinDir:-.}
+ExeExt=${ExeExt:-}
+_xdvipdfmx=$BinDir/xdvipdfmx$ExeExt
+
+LC_ALL=C; export LC_ALL;  LANGUAGE=C; export LANGUAGE
+TEXMFCNF=$srcdir/../kpathsea
+TFMFONTS="$srcdir/tests;$srcdir/data"
+T1FONTS="$srcdir/tests;$srcdir/data"
+TEXFONTMAPS="$srcdir/tests;$srcdir/data"
+DVIPDFMXINPUTS="$srcdir/tests;$srcdir/data"
+export TEXMFCNF TFMFONTS T1FONTS TEXFONTMAPS DVIPDFMXINPUTS
+
+failed=
+
+# Does the file $2 have a line matching the regular expression $1?
+has () {
+	tr -d '\000' < "$2" | grep "$1" >/dev/null
+}
+
+rm -f xgstate.pdf
+
+echo "*** dvipdfmx: ExtGState stack default of text knockout"
+
+$_xdvipdfmx --dvipdfmx -v -z0 -f psfonts.map \
+	-o xgstate.pdf $srcdir/tests/xgstate.dvi \
+	|| failed="$failed xgstate-convert"
+
+if test -z "$failed"; then
+	if has '/DPX_GS1 *<< */TK true *>>' xgstate.pdf; then :; else
+		echo "FAIL: pdf:exgstate does not set /TK true (DPX_GS1)"
+		failed="$failed xgstate-pop"
+	fi
+	if has '/DPX_GS3 *<< */TK false *>>' xgstate.pdf \
+	   && has '/DPX_GS3 gs BT .*[(]D[)]' xgstate.pdf; then :; else
+		echo "FAIL: /TK false not set again on page 2 (DPX_GS3)"
+		failed="$failed xgstate-newpage"
+	fi
+	if has '/DPX_GS4 *<< */TK true *>>' xgstate.pdf; then :; else
+		echo "FAIL: pdf:exgstate does not set /TK true (DPX_GS4)"
+		failed="$failed xgstate-pop2"
+	fi
+fi
+
+test -z "$failed" && exit 0
+echo
+echo "failed tests:$failed"
+exit 1

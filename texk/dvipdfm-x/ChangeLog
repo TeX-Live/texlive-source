@@ -5,6 +5,10 @@
 	9.3.8).
 	Before, pdf:exgstate set /TK false when the stack got empty,
 	and a pushed /TK false was not set again on the next page.
+	* dvipdfmx-xgstate.test, tests/xgstate.{tex,dvi}:
+	regression test.
+	* Makefile.am (TESTS): add dvipdfmx-xgstate.test.
+	* Makefile.in: regenerate.
 
 2026-12-16  Munehiro Yamamoto  <munepixyz@gmail.com>
 
