@@ -881,7 +881,7 @@ static const char default_xgs[] = "\
 << /Type /ExtGState\
    /LW 1 /LC 0 /LJ 0 /ML 10 /D [[] 0]\
    /RI /RelativeColorimetric /SA false /BM /Normal /SMask /None\
-   /AIS false /TK false /CA 1 /ca 1\
+   /AIS false /TK true /CA 1 /ca 1\
    /OP false /op false /OPM 0 /FL 1\
 >>";
 

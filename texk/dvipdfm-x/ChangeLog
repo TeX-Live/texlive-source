@@ -1,3 +1,11 @@
+2026-12-20  Munehiro Yamamoto  <munepixyz@gmail.com>
+
+	* pdfdraw.c (default_xgs): /TK true, the initial value of text
+	knockout (PDF Reference 1.7, section 5.2.7; ISO 32000-1, section
+	9.3.8).
+	Before, pdf:exgstate set /TK false when the stack got empty,
+	and a pushed /TK false was not set again on the next page.
+
 2026-12-16  Munehiro Yamamoto  <munepixyz@gmail.com>
 
 	On color stack overflow, ignore the pop of an ignored push too.
