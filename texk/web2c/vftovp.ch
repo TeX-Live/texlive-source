@@ -1,5 +1,5 @@
 % vftovp.ch for C compilation with web2c.
-% Written by kb@cs.umb.edu.
+% Originally written by Karl Berry, 1980s.
 % This file is in the public domain.
 
 @x [0] l.18

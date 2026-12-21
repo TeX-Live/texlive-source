@@ -1,4 +1,5 @@
 % vptovf.ch for C compilation with web2c.
+% Originally written by Karl Berry, 1980s.
 
 @x [0] l.19
 \def\(#1){} % this is used to make section names sort themselves better
