@@ -1,3 +1,8 @@
+2026-12.21  Andreas Scherer  <https://ascherer.github.io>
+
+	* ctwill.man,
+	* cweb.man: New CWEB 4.12.3 release; format changes from Pandoc.
+
 2026-07-18  Andreas Scherer  <https://ascherer.github.io>
 
 	* ctwill.man: New utility 'ctwill-refsort2' for CTWILL process.
