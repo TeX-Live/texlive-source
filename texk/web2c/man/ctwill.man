@@ -7,23 +7,15 @@ with mini-indexes
 .SH SYNOPSIS
 \f[B]ctwill\f[R] [\f[I]options\f[R]] \f[I]webfile\f[R][.w]
 [{\f[I]changefile\f[R][.ch]|\-} [\f[I]outfile\f[R][.tex]]]
-.PD 0
-.P
-.PD
+.br
 ( \f[B]ctwill-proofsort\f[R] < \f[I]texfile\f[R].tex ) 1<>
 \f[I]texfile\f[R].tex
-.PD 0
-.P
-.PD
+.br
 \f[B]ctwill-refsort\f[R] < \f[I]indexfile\f[R].ref > \f[I]indexfile\f[R].sref
-.PD 0
-.P
-.PD
+.br
 ( \f[B]ctwill-refsort2\f[R] < \f[I]indexfile\f[R].sref ) 1<>
 \f[I]indexfile\f[R].sref
-.PD 0
-.P
-.PD
+.br
 \f[B]ctwill-twinx\f[R] \f[I]outfile\f[R].tex [\f[I]outfile\f[R].tex \&...]
 > index.tex
 .SH DESCRIPTION
@@ -132,7 +124,7 @@ The present incarnation of \f[B]ctwill\f[R] and its utilities tries hard
 to be a drop-in replacement for the original package.
 There are, however, a few differences worth noting:
 .IP \(bu 2
-This version is based on the most recent version of CWEB (4.12.2).
+This version is based on the most recent version of CWEB (4.12.3).
 .IP \(bu 2
 In TeX\ Live the utility programs are prefixed with \f[B]ctwill\-\f[R]
 and the macro files with \f[B]ct\f[R] for technical reasons.
@@ -276,7 +268,5 @@ cweb(1), tex(1), cc(1)
 .SH AUTHORS
 Don Knuth wrote \f[B]ctwill\f[R] based on \f[B]cweave\f[R] by Silvio
 Levy and Knuth.
-.PD 0
-.P
-.PD
+.br
 Contemporary development on https://github.com/ascherer/cwebbin.

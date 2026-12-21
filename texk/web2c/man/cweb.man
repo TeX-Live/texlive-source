@@ -6,9 +6,7 @@ ctangle, cweave \- translate CWEB to C/C++ and/or TeX
 .SH SYNOPSIS
 \f[B]ctangle\f[R] [\f[I]options\f[R]] \f[I]webfile\f[R][.w]
 [{\f[I]changefile\f[R][.ch]|\-} [\f[I]outfile\f[R][.c]]]
-.PD 0
-.P
-.PD
+.br
 \f[B]cweave\f[R] [\f[I]options\f[R]] \f[I]webfile\f[R][.w]
 [{\f[I]changefile\f[R][.ch]|\-} [\f[I]outfile\f[R][.tex]]]
 .SH DESCRIPTION
@@ -160,17 +158,11 @@ Weaving a Program: by Wayne Sewell.
 cweb(1), tex(1), cc(1)
 .SH AUTHORS
 Don Knuth wrote WEB for TeX and Pascal.
-.PD 0
-.P
-.PD
+.br
 Silvio Levy designed and developed CWEB by adapting the WEB conventions
 to C and by recoding everything in CWEB.
 Knuth began using CWEB and made further refinements.
-.PD 0
-.P
-.PD
+.br
 Many other helpers are acknowledged in the CWEB manual.
-.PD 0
-.P
-.PD
+.br
 Contemporary development on https://github.com/ascherer/cweb.

@@ -17,12 +17,12 @@ by using "huge" pointers.
 The ``banner line'' defined here should be changed whenever \.{CTANGLE}
 is modified.
 
-@d banner "This is CTANGLE (Version 4.12.2)"
+@d banner "This is CTANGLE (Version 4.12.3)"
 @y
 The ``banner line'' defined here should be changed whenever \.{CTANGLE}
 is modified.
 
-@d banner "This is CTANGLE (Version 4.12.2pc/big)"
+@d banner "This is CTANGLE (Version 4.12.3pc/big)"
 @z
 
 

@@ -2,7 +2,7 @@
 % This program by Silvio Levy and Donald E. Knuth
 % is based on a program by Knuth.
 % It is distributed WITHOUT ANY WARRANTY, express or implied.
-% Version 4.12.2 --- July 2025
+% Version 4.12.3 --- December 2026
 
 % Copyright (C) 1987,1990,1993 Silvio Levy and Donald E. Knuth
 
