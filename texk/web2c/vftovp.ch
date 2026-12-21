@@ -532,6 +532,13 @@ print_ln('.');@/
 if verbose then print_ln('.');@/
 @z
 
+@x [134] l.2359
+final_end:end.
+@y
+if not perfect then uexit(1);
+final_end:end.
+@z
+
 @x [135] System-dependent changes.
 This section should be replaced, if necessary, by changes to the program
 that are necessary to make \.{VFtoVP} work at a particular installation.

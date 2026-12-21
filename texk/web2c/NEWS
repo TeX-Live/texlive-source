@@ -17,7 +17,10 @@ See also */NEWS, */ChangeLog, etc.
   if .bst already ends the name (case-insensitively). The similar check
   for printing the .bib extenion is also case-insensitive.
 
-* tftopl: additional check for invalid tfm files which TeX rejected as of 2020.
+* tftopl: additional check for invalid tfm files which TeX rejected as
+  of 2020, and exit with bad status if input is not perfect.
+
+* tftopl, vftovp: exit with bad status if input needed to be repaired.
 
 
 2026 (for TeX Live 2026, 3 March 2026)

@@ -373,6 +373,7 @@ do_characters; if verbose then print_ln('.');@/
 @x [99] l.1582 No need for label.
 final_end:end.
 @y
+if not perfect then uexit(1);
 end.
 @z
 

@@ -232,9 +232,9 @@ DISTCLEANFILES += badpl.* tests/xcmr10.tfm
 ## pooltype.test
 DISTCLEANFILES += tests/xtexpool.typ
 ## tftopl.test
-DISTCLEANFILES += badtfm.* tests/xcmr10*.pl
+DISTCLEANFILES += badtfm.* tests/xcmr10*.pl tests/xbadheight.pl
 ## vftovp.test
-DISTCLEANFILES += badvf.* tests/xptmr*.vpl
+DISTCLEANFILES += badvf.* tests/xptmr*.vpl tests/xbadheight.vpl
 ## vptovf.test
 DISTCLEANFILES += badvpl.* tests/yptmr*.*
 ## weave.test
@@ -312,7 +312,10 @@ EXTRA_DIST += \
 	tests/testex.err \
 	tests/testex.mp \
 	tests/testex.tex \
+	tests/tftopl-badheight.tfm \
 	tests/translate \
 	tests/uno.dos \
+	tests/vftovp-badheight.tfm \
+	tests/vftovp-badheight.vf \
 	tests/xampl.bib
 

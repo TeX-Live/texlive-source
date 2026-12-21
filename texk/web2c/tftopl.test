@@ -1,6 +1,6 @@
 #! /bin/sh -vx
 # $Id$
-# Copyright 2017 Karl Berry <tex-live@tug.org>
+# Copyright 2017-2026 Karl Berry <tex-live@tug.org>
 # Copyright 2009-2015 Peter Breitenlohner <tex-live@tug.org>
 # You may freely use, modify and/or distribute this file.
 
@@ -27,6 +27,12 @@ export TEXMFCNF
 
 $_tftopl -verbose $srcdir/tests/badtfm && exit 3
 
+test -r $srcdir/tests/tftopl-badheight.tfm || exit 10
+
+$_tftopl -verbose $srcdir/tests/tftopl-badheight.tfm tests/xbadheight && exit 8
+grep 'THE TFM FILE WAS BAD, SO THE DATA HAS BEEN CHANGED!' \
+  tests/xbadheight.pl || exit 9
+
 $_tftopl -verbose $srcdir/tests/cmr10 tests/xcmr10a || exit 4
 
 diff $srcdir/tests/cmr10.pl tests/xcmr10a.pl || exit 5
@@ -34,4 +40,3 @@ diff $srcdir/tests/cmr10.pl tests/xcmr10a.pl || exit 5
 $_tftopl -verbose $srcdir/tests/cmr10 >tests/xcmr10b.pl || exit 6
 
 $DIFF $srcdir/tests/cmr10.pl tests/xcmr10b.pl || exit 7
-

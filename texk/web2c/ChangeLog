@@ -1,3 +1,15 @@
+2026-12-21  Dongwoo Jeong  <doogwoo@gmail.com>
+
+	* tftopl.ch (final_end): if not perfect then uexit(1).
+	* tftopl.test: also test bad exit status if the input was repaired.
+	* vftovp.ch, vftovp.test: likewise.
+        * tests/tftopl-badheight.tfm,
+        * tests/vftovp-badheight.tfm,
+        * tests/vftovp-badheight.vf: new test files.
+	* am/web.am (DISTCLEANFILES, EXTRA_DIST): add test and generated files.
+	https://tug.org/pipermail/tex-k/2026-August/004391.html
+	(and surrounding threads)
+
 2026-12-21  Andreas Scherer  <https://ascherer.github.io>
 
 	* ctangleboot.cin: New CWEB 4.12.3 release.

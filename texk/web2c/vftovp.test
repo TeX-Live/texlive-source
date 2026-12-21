@@ -28,6 +28,13 @@ export TEXMFCNF TFMFONTS
 
 $_vftovp -verbose  $srcdir/tests/badvf && exit 3
 
+test -r $srcdir/tests/vftovp-badheight.vf || exit 10
+test -r $srcdir/tests/vftovp-badheight.tfm || exit 11
+
+$_vftovp -verbose $srcdir/tests/vftovp-badheight vftovp-badheight tests/xbadheight && exit 8
+grep 'THE TFM AND/OR VF FILE WAS BAD, SO THE DATA HAS BEEN CHANGED!' \
+  tests/xbadheight.vpl || exit 9
+
 $_vftovp -verbose $srcdir/tests/ptmr ptmr tests/xptmra || exit 4
 
 diff $srcdir/tests/ptmr.vpl tests/xptmra.vpl || exit 5
