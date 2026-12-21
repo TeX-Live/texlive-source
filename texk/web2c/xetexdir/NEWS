@@ -1,3 +1,4 @@
+* allow \filedump offset values greater than 16 bits.
 * checks for malformed BMP images.
 
 ==============================================================
