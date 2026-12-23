@@ -82,6 +82,7 @@ texmf-dist/scripts/digestif/digestif.texlua digestif
 texmf-dist/scripts/dosepsbin/dosepsbin.pl dosepsbin
 texmf-dist/scripts/dviasm/dviasm.py dviasm
 texmf-dist/scripts/dviinfox/dviinfox.pl dviinfox
+texmf-dist/scripts/dvisirule/dvisirule.lua dvisirule
 texmf-dist/scripts/easydtx/edtx2dtx.pl edtx2dtx
 texmf-dist/scripts/ebong/ebong.py ebong
 texmf-dist/scripts/eolang/eolang.pl eolang

@@ -366,6 +366,7 @@ texmf_other_scripts = \
 	dosepsbin/dosepsbin.pl \
 	dviasm/dviasm.py \
 	dviinfox/dviinfox.pl \
+	dvisirule/dvisirule.lua \
 	easydtx/edtx2dtx.pl \
 	ebong/ebong.py \
 	eolang/eolang.pl \
