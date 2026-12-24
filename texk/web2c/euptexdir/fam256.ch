@@ -308,9 +308,11 @@ if m=math_code_base then begin
     help2("A mathchar number must be between 0 and ""7FFF.")@/
       ("I changed this one to zero."); int_error(cur_val1);
     scanned_result(0)(int_val)
+    end
+  else begin
+    cur_val1:=(cur_val1 div @"10000)*@"1000+cur_val1 mod @"1000;
+    scanned_result(cur_val1)(int_val);
     end;
-  cur_val1:=(cur_val1 div @"10000)*@"1000+cur_val1 mod @"1000;
-  scanned_result(cur_val1)(int_val);
   end
 else if m=(math_code_base+128) then begin
   scan_ascii_num; cur_val1:=ho(math_code(cur_val));
@@ -1237,22 +1239,22 @@ def_code: begin
 def_code: begin
   if cur_chr=(del_code_base+128) then begin
     p:=cur_chr-128; scan_ascii_num; p:=p+cur_val; scan_optional_equals;
-    scan_int; cur_val1:=cur_val; scan_int; {backwards}
-    if (cur_val1>@"FFFFFF) or (cur_val>@"FFFFFF) then
-      begin print_err("Invalid code ("); print_int(cur_val1); print(" ");
+    scan_int; n:=cur_val; scan_int; {backwards}
+    if (n>@"FFFFFF) or (cur_val>@"FFFFFF) then
+      begin print_err("Invalid code ("); print_int(n); print(" ");
       print_int(cur_val);
       print("), should be at most ""FFFFFF ""FFFFFF");
       help1("I'm going to use 0 instead of that illegal code value.");@/
-      error; cur_val1:=0; cur_val:=0;
+      error; n:=0; cur_val:=0;
       end;
-    cur_val1:=(cur_val1 div @"10000)*@"100+(cur_val1 mod @"100);
+    n:=(n div @"10000)*@"100+(n mod @"100);
     cur_val:=(cur_val div @"10000)*@"100+(cur_val mod @"100);
-    del_word_define(p,cur_val1,cur_val);
+    del_word_define(p,n,cur_val);
     end
   else begin
     @<Let |m| be the minimal legal code value, based on |cur_chr|@>;
     @<Let |n| be the largest legal code value, based on |cur_chr|@>;
-    p:=cur_chr; cur_val1:=p;
+    p:=cur_chr; q:=p; {|cur_val1| may be clobbered by |scan_int| (expansion)}
     if p=kcat_code_base then begin scan_char_num; p:=p+kcatcodekey(cur_val);
       if cur_val>=max_latin_val then m:=not_cjk; end
     else if p<math_code_base then begin scan_latin_num; p:=p+cur_val; end
@@ -1276,16 +1278,16 @@ def_code: begin
         end;
     end;
     if p<math_code_base then define(p,data,cur_val)
-    else if cur_val1=math_code_base then begin
+    else if q=math_code_base then begin
       if cur_val=@"8000 then cur_val:=@"80000
       else cur_val:=((cur_val div @"1000)*@"10000)+(cur_val mod @"1000);
       define(p,data,hi(cur_val));
       end
-    else if cur_val1=math_code_base+128 then begin
+    else if q=math_code_base+128 then begin
       cur_val:=((cur_val div @"10000) * @"100) + (cur_val mod @"100);
       define(p-128,data,hi(cur_val));
       end
-    else if cur_val1=del_code_base then begin
+    else if q=del_code_base then begin
       if cur_val>=0 then begin
         cur_val1:=cur_val div @"1000;
         cur_val1:=(cur_val1 div @"1000)*@"10000 + cur_val1 mod @"1000;
