@@ -1,5 +1,5 @@
 #!/usr/bin/env perl
-# $Id: tlmgr.pl 81651 2026-12-20 18:05:41Z karl $
+# $Id: tlmgr.pl 81709 2026-12-24 15:39:43Z karl $
 # Copyright 2008-2026 Norbert Preining
 # This file is licensed under the GNU General Public License version 2
 # or any later version.
@@ -8,8 +8,8 @@
 
 use strict; use warnings;
 
-my $svnrev = '$Revision: 81651 $';
-my $datrev = '$Date: 2026-12-20 19:05:41 +0100 (Sun, 20 Dec 2026) $';
+my $svnrev = '$Revision: 81709 $';
+my $datrev = '$Date: 2026-12-24 16:39:43 +0100 (Thu, 24 Dec 2026) $';
 my $tlmgrrevision;
 my $tlmgrversion;
 my $prg;
@@ -8818,9 +8818,15 @@ the TLPDB data is omitted and only the Catalogue data is output.
 As of December 2026, the Catalogue data is stored in a separate TLPDB
 file, C<tlpkg/texlive-catalogue-only.tlpdb> (distributed in the
 C<texlive-scripts> package), sibling to the main C<tlpkg/texlive.tlpdb>.
+installer in one tlpdb file seems the best option.
 
 Catalogue data will not be loaded from a network-based or virtual TLPDB
 in any case.
+
+As a small exception, the Catalogue information is always written for
+collection-* and scheme-* packages. Users need to see those descriptions
+when running the installer, and keeping all the information necessary
+for the installer in one tlpdb file seems the best option.
 
 =back
 
@@ -10873,7 +10879,7 @@ This script and its documentation were written for the TeX Live
 distribution (L<https://tug.org/texlive>) and both are licensed under the
 GNU General Public License Version 2 or later.
 
-$Id: tlmgr.pl 81651 2026-12-20 18:05:41Z karl $
+$Id: tlmgr.pl 81709 2026-12-24 15:39:43Z karl $
 =cut
 
 # test HTML version: pod2html --cachedir=/tmp tlmgr.pl >/tmp/tlmgr.html

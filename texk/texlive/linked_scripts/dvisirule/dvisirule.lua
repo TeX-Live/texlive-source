@@ -25,8 +25,8 @@
 -- markers are replaced by NOP.  Everything is done in a single pass by
 -- texlua, without any external command.
 
-local VERSION = "v3.1ctan"
-local DATE = "2026/12/18"
+local VERSION = "v3.2"
+local DATE = "2026/12/24"
 local me = "dvisirule"
 
 kpse.set_program_name("texlua")
