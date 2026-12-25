@@ -3,6 +3,7 @@
 	* dvitype.ch (error_seen): new variable.
 	(error): set it.
 	(final_end): exit with bad status if set.
+	* tests/unbalanced.dvi: new file.
 	* dvitype.test: run on unbalanced.dvi.
 	* euptexdir/eptriptest.test,
 	* euptexdir/euptriptest.test,
@@ -11,6 +12,7 @@
 
 	* gftype.ch: likewise.
 	* gftype.test: run on badpostptr.gf.
+	* tests/badpostptr.gf: new file.
 	* mfluadir/mfluatraptest.test,
 	* mfluajitdir/mfluajittraptest.test,
 	* mftraptest.test: some gftype calls now expected to fail.
