@@ -1,6 +1,6 @@
 #! /bin/sh -vx
 # $Id$
-# Copyright 2023 Japanese TeX Development Community <issue@texjp.org>
+# Copyright 2023-2026 Japanese TeX Development Community <issue@texjp.org>
 # Copyright 2017-2018 Karl Berry <tex-live@tug.org>
 # Copyright 2011-2014 Peter Breitenlohner <tex-live@tug.org>
 # Copyright 2010 Hironori Kitagawa <tex-live@tug.org>
@@ -123,7 +123,8 @@ $DIFF $DIFFFLAGS $testdir/trip.log cptrip.log
 mv tripos.tex cptripos.tex
 diff $testdir/tripos.tex cptripos.tex
 
-eval $_dvitype $dvitype_args trip.dvi >cptrip.typ || exit 1
+# see triptest.test for why we expect dvitype to exit with bad status.
+eval $_dvitype $dvitype_args trip.dvi >cptrip.typ && exit 1
 #$DIFF $DIFFFLAGS $testdir/trip.typ cptrip.typ
 
 for f in trip.fot trip.typ; do
@@ -160,7 +161,8 @@ $DIFF $DIFFFLAGS $testdir/trip.log xptrip.log
 mv tripos.tex xptripos.tex
 diff $testdir/tripos.tex xptripos.tex
 
-eval $_dvitype $dvitype_args trip.dvi >xptrip.typ || exit 1
+# see triptest.test for why we expect dvitype to exit with bad status.
+eval $_dvitype $dvitype_args trip.dvi >xptrip.typ && exit 1
 #$DIFF $DIFFFLAGS $testdir/trip.typ xptrip.typ
 
 for f in trip.fot trip.typ; do
@@ -204,6 +206,7 @@ $DIFF $DIFFFLAGS $euptestdir/eptrip.log eptrip.log
 mv etrip.out eptrip.out
 diff $etestdir/etrip.out eptrip.out
 
+# Here dvitype should succeed.
 eval $_dvitype $dvitype_args etrip.dvi >eptrip.typ || exit 1
 #$DIFF $DIFFFLAGS $etestdir/etrip.typ eptrip.typ
 

@@ -1,3 +1,24 @@
+2026-12-25  Dongwoo Jeong  <doogwoo@gmail.com>
+
+	* dvitype.ch (error_seen): new variable.
+	(error): set it.
+	(final_end): exit with bad status if set.
+	* dvitype.test: run on unbalanced.dvi.
+	* euptexdir/eptriptest.test,
+	* euptexdir/euptriptest.test,
+	* triptest.test: some dvitype calls now expected to fail.
+	* am/web.am (EXTRA_DIST): add unbalanced.dvi.
+
+	* gftype.ch: likewise.
+	* gftype.test: run on badpostptr.gf.
+	* mfluadir/mfluatraptest.test,
+	* mfluajitdir/mfluajittraptest.test,
+	* mftraptest.test: some gftype calls now expected to fail.
+	* am/web.am (EXTRA_DIST): add badpostptr.gf.
+
+	https://tug.org/pipermail/tex-k/2026-August/004383.html
+	(and surrounding threads). r81724.
+	
 2026-12-21  Dongwoo Jeong  <doogwoo@gmail.com>
 
 	* tftopl.ch (final_end): if not perfect then uexit(1).

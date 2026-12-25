@@ -218,7 +218,7 @@ DISTCLEANFILES += cmr10.dvi tests/xcmr10.dvi
 ## gftopk.test
 DISTCLEANFILES += cmr10.pk tests/xcmr10.pk
 ## gftype.test
-DISTCLEANFILES += tests/xcmr10.gft1 tests/xcmr10.gft2
+DISTCLEANFILES += tests/xcmr10.gft1 tests/xcmr10.gft2 tests/xbadpostptr.gft
 ## mft.test
 DISTCLEANFILES += io.tex tests/io.tex
 ## patgen.test
@@ -253,6 +253,7 @@ EXTRA_DIST += \
 	tests/allbib.tex \
 	tests/apalike.bst \
 	tests/badpl.pl \
+	tests/badpostptr.gf \
 	tests/badtfm.tfm \
 	tests/badvf.tfm \
 	tests/badvf.vf \
@@ -314,6 +315,7 @@ EXTRA_DIST += \
 	tests/testex.tex \
 	tests/tftopl-badheight.tfm \
 	tests/translate \
+	tests/unbalanced.dvi \
 	tests/uno.dos \
 	tests/vftovp-badheight.tfm \
 	tests/vftovp-badheight.vf \

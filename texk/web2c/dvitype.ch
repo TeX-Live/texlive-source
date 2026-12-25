@@ -487,6 +487,13 @@ othercases abort('internal error');
 endcases;
 @z
 
+@x [9.80] l.1820
+@!showing:boolean; {is the current command being translated in full?}
+@y
+@!showing:boolean; {is the current command being translated in full?}
+@!error_seen:boolean; {has a soft format error been reported?}
+@z
+
 @x [9.80] l.1847 (major,minor) optionally show opcode
 @d show(#)==begin flush_text; showing:=true; print(a:1,': ',#);
   end
@@ -501,6 +508,25 @@ endcases;
 @d minor(#)==if out_mode>terse then
   begin showing:=true; print(a:1,': ',#);
   if show_opcodes and (o >= 128) then print (' {', o:1, '}');
+@z
+
+@x [9.80] l.1853
+@d error(#)==if not showing then show(#) else print(' ',#)
+@y
+@d error(#)==begin error_seen:=true;
+  if not showing then show(#) else print(' ',#) end
+@z
+
+@x [9.91] l.2097 A warning should not be an error.
+    begin error('warning: |h|>',max_h:1,'!');
+@y
+    begin print(' warning: |h|>',max_h:1,'!'); {space to match |error| output}
+@z
+
+@x [9.92] l.2129 A warning should not be an error.
+    begin error('warning: |v|>',max_v:1,'!');
+@y
+    begin print(' warning: |v|>',max_v:1,'!');
 @z
 
 % skip_pages calls first_par, which can (uselessly) access w,x,y,z.
@@ -554,12 +580,14 @@ begin repeat if eof(dvi_file) then bad_dvi('the file ended prematurely');
 @x [13.107] l.2404 (main) No dialog; remove unused label.
 dialog; {set up all the options}
 @y
+error_seen:=false;
 @<Print all the selected options@>;
 @z
 
 @x [13.107] l.2421
 final_end:end.
 @y
+if error_seen then uexit(1);
 end.
 @z
 

@@ -1,5 +1,5 @@
 #! /bin/sh -vx
-# Copyright 2017 Karl Berry <tex-live@tug.org>
+# Copyright 2017-2026 Karl Berry <tex-live@tug.org>
 # Copyright 2015 Peter Breitenlohner <tex-live@tug.org>
 # You may freely use, modify and/or distribute this file.
 
@@ -42,7 +42,8 @@ diff $testdir/mftrap.log mftrap.log
 ../tftopl ./mftrap.tfm mftrap.pl || exit 1
 diff $testdir/mftrap.pl mftrap.pl || is_OK=false
 
-../gftype -m -i ./trap.72270gf >trap.typ || exit 1
+# see mftrap.test for why we expect gftype to exit with bad status.
+../gftype -m -i ./trap.72270gf >trap.typ && exit 1
 diff $testdir/trap.typ trap.typ
 
 $is_OK || {

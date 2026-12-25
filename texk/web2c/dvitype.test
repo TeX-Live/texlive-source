@@ -1,6 +1,6 @@
 #! /bin/sh -vx
 # $Id$
-# Copyright 2017 Karl Berry <tex-live@tug.org>
+# Copyright 2017-2026 Karl Berry <tex-live@tug.org>
 # Copyright 2009-2012 Peter Breitenlohner <tex-live@tug.org>
 # You may freely use, modify and/or distribute this file.
 
@@ -22,3 +22,8 @@ TEXMFCNF=$srcdir/../kpathsea \
   TFMFONTS=$srcdir/tests \
   $_dvitype --p=\*.\*.2 $srcdir/tests/pagenum.dvi >tests/xpagenum.typ || exit 2
 
+TEXMFCNF=$srcdir/../kpathsea \
+  $_dvitype --output-level=4 $srcdir/tests/unbalanced.dvi \
+  >tests/xunbalanced.typ 2>&1 && exit 3
+
+:

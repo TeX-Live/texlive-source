@@ -3212,30 +3212,33 @@ EXTRA_DIST = PROJECTS cftests cpascal.h help.h w2c/config.h \
 	tests/fn-sjis.txt tests/uctt10x.opl tests/uctt10x.ofm \
 	tests/uctt10x.ovp tests/uctt10x.ovf tests/allbib.aux \
 	tests/allbib.tex tests/apalike.bst tests/badpl.pl \
-	tests/badtfm.tfm tests/badvf.tfm tests/badvf.vf \
-	tests/badvpl.vpl tests/batch.tex tests/check.log \
-	tests/cmr10.600gf tests/cmr10.pk tests/cmr10.pl \
-	tests/cmr10.tfm tests/cmr7.tfm tests/cmr8.tfm tests/cmti10.tfm \
-	tests/cmtt10.tfm tests/cmtt8.tfm tests/dict tests/eight.tex \
-	tests/end.tex tests/exampl.aux tests/exampl.tex tests/gray.tfm \
-	tests/hello.tex tests/io.mf tests/just.texi tests/label.mp \
-	tests/label.mpx tests/logo8.tfm tests/longline.aux \
-	tests/longline.bib tests/longline.tex tests/longtfm.tex \
-	tests/magic.tex tests/memtest.tex tests/mltextst.tex \
-	tests/mptest.mp tests/mptest.mpx tests/one.two.mf \
-	tests/one.two.mp tests/one.two.tex tests/online.mf \
-	tests/openout.mp tests/openout.tex tests/pagenum.dvi \
-	tests/pagenum.tex tests/patgen.in tests/patterns \
-	tests/plain.mft tests/pplr.dvi tests/pplr.tfm tests/ptmr.dvi \
-	tests/ptmr.tfm tests/ptmr.vf tests/ptmr.vpl tests/rpsyr.tfm \
-	tests/rptmr.tfm tests/story.dvi tests/testex.err \
-	tests/testex.mp tests/testex.tex tests/translate tests/uno.dos \
-	tests/xampl.bib ctiedir tiedir lib/mfmpi386.asm lib/mfmpw32.c \
-	lib/texmfmp.c texmfmem.h texmfmp-help.h texmfmp.h \
-	$(tex_ch_srcs) $(tex_tests) tests/write18-quote.tex \
-	$(mf_ch_src) $(mf_tests) triptrap/README triptrap/mftrap.diffs \
-	triptrap/mftrap.fot triptrap/mftrap.log triptrap/mftrap.pl \
-	triptrap/mftrap1.in triptrap/mftrap2.in triptrap/mftrapin.log \
+	tests/badpostptr.gf tests/badtfm.tfm tests/badvf.tfm \
+	tests/badvf.vf tests/badvpl.vpl tests/batch.tex \
+	tests/check.log tests/cmr10.600gf tests/cmr10.pk \
+	tests/cmr10.pl tests/cmr10.tfm tests/cmr7.tfm tests/cmr8.tfm \
+	tests/cmti10.tfm tests/cmtt10.tfm tests/cmtt8.tfm tests/dict \
+	tests/eight.tex tests/end.tex tests/exampl.aux \
+	tests/exampl.tex tests/gray.tfm tests/hello.tex tests/io.mf \
+	tests/just.texi tests/label.mp tests/label.mpx tests/logo8.tfm \
+	tests/longline.aux tests/longline.bib tests/longline.tex \
+	tests/longtfm.tex tests/magic.tex tests/memtest.tex \
+	tests/mltextst.tex tests/mptest.mp tests/mptest.mpx \
+	tests/one.two.mf tests/one.two.mp tests/one.two.tex \
+	tests/online.mf tests/openout.mp tests/openout.tex \
+	tests/pagenum.dvi tests/pagenum.tex tests/patgen.in \
+	tests/patterns tests/plain.mft tests/pplr.dvi tests/pplr.tfm \
+	tests/ptmr.dvi tests/ptmr.tfm tests/ptmr.vf tests/ptmr.vpl \
+	tests/rpsyr.tfm tests/rptmr.tfm tests/story.dvi \
+	tests/testex.err tests/testex.mp tests/testex.tex \
+	tests/tftopl-badheight.tfm tests/translate \
+	tests/unbalanced.dvi tests/uno.dos tests/vftovp-badheight.tfm \
+	tests/vftovp-badheight.vf tests/xampl.bib ctiedir tiedir \
+	lib/mfmpi386.asm lib/mfmpw32.c lib/texmfmp.c texmfmem.h \
+	texmfmp-help.h texmfmp.h $(tex_ch_srcs) $(tex_tests) \
+	tests/write18-quote.tex $(mf_ch_src) $(mf_tests) \
+	triptrap/README triptrap/mftrap.diffs triptrap/mftrap.fot \
+	triptrap/mftrap.log triptrap/mftrap.pl triptrap/mftrap1.in \
+	triptrap/mftrap2.in triptrap/mftrapin.log \
 	triptrap/mptrap.diffs triptrap/mptrap.fot triptrap/mptrap.log \
 	triptrap/mptrap.pl triptrap/mptrap.readme triptrap/mptrap1.in \
 	triptrap/mptrap2.in triptrap/mptrapin.log triptrap/mtrap.0 \
@@ -3654,12 +3657,13 @@ DISTCLEANFILES = CXXLD.sh tangle.c tangle.h tangle.p tangle-web2c \
 	longline.bib longline.blg tests/memtest.bib tests/memtest?.* \
 	tests/xstory.dvi tests/xpplr.dvi tests/xstory.dvityp \
 	tests/xpagenum.typ cmr10.dvi tests/xcmr10.dvi cmr10.pk \
-	tests/xcmr10.pk tests/xcmr10.gft1 tests/xcmr10.gft2 io.tex \
-	tests/io.tex tests/xpatout pattmp.4 cmr10.gf \
-	tests/xcmr10.600gf tests/xcmr10.pktyp badpl.* tests/xcmr10.tfm \
-	tests/xtexpool.typ badtfm.* tests/xcmr10*.pl badvf.* \
-	tests/xptmr*.vpl badvpl.* tests/yptmr*.* pooltype.tex ctie.c \
-	cweave.c ctwill.c ctwill-refsort.c ctwill-twinx.c tie.c \
+	tests/xcmr10.pk tests/xcmr10.gft1 tests/xcmr10.gft2 \
+	tests/xbadpostptr.gft io.tex tests/io.tex tests/xpatout \
+	pattmp.4 cmr10.gf tests/xcmr10.600gf tests/xcmr10.pktyp \
+	badpl.* tests/xcmr10.tfm tests/xtexpool.typ badtfm.* \
+	tests/xcmr10*.pl tests/xbadheight.pl badvf.* tests/xptmr*.vpl \
+	tests/xbadheight.vpl badvpl.* tests/yptmr*.* pooltype.tex \
+	ctie.c cweave.c ctwill.c ctwill-refsort.c ctwill-twinx.c tie.c \
 	ctie.outc ctie.outm ham.aux ham.idx ham.scn ham.sref ham.tex \
 	ham-sorted.tex index.tex common.tex common.scn common.idx \
 	tie.outc tie.outm $(nodist_tex_SOURCES) tex-final.ch tex-web2c \

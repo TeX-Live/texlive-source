@@ -385,6 +385,15 @@ othercases abort('internal error')
 endcases;
 @z
 
+@x [65] l.1033
+@d error(#)==begin show_label('! ',#); print_nl; end
+@d nl_error(#)==begin print_nl; show_label('! ',#); print_nl; end
+@y
+@d error(#)==begin error_seen:=true; show_label('! ',#); print_nl; end
+@d nl_error(#)==begin error_seen:=true; print_nl;
+  show_label('! ',#); print_nl; end
+@z
+
 @x [51] Break up the second oversized case statement.
 sixty_four_cases(new_row_0), sixty_four_cases(new_row_0+64),
  thirty_seven_cases(new_row_0+128):
@@ -423,6 +432,7 @@ print(' altogether.');
 final_end:end.
 @y
 @p begin initialize; {get all variables initialized}
+error_seen:=false;
 @<Process the preamble@>;
 @<Translate all the characters@>;
 print_nl;
@@ -431,7 +441,15 @@ print('The file had ',total_chars:1,' character');
 if total_chars<>1 then print('s');
 print_ln(' altogether.');
 @.The file had n characters...@>
+if error_seen then uexit(1);
 end.
+@z
+
+@x [66] l.1284
+@!a:integer; {byte number of the current command}
+@y
+@!error_seen:boolean; {has a soft format error been reported?}
+@!a:integer; {byte number of the current command}
 @z
 
 @x [73] System-dependent changes.
