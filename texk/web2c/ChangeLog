@@ -1,3 +1,14 @@
+2026-12-26  Dongwoo Jeong  <doogwoo@gmail.com>
+
+	* tex.ch (set_shape): check for large values that wrap to small
+	negative numbers, causing a loop of the error "Illegal unit of
+	measure (pt inserted)".
+        * tests/parshapewrap.test: new test.
+	* am/texmf.am (tex_tests): add it.
+	(Also, from Karl: make all tex_tests depend on tex$(EXEEXT).)
+	https://tug.org/pipermail/tex-k/2026-August/004377.html (thread)
+	r81735
+
 2026-12-25  Dongwoo Jeong  <doogwoo@gmail.com>
 
 	* dvitype.ch (error_seen): new variable.

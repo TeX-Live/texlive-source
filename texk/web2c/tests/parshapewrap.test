@@ -1,0 +1,32 @@
+#!/bin/sh -vx
+# $Id$
+# Public domain. \parshape should not generate errors forever with
+# certain large values. From doogwoo, 16aug26,
+# https://tug.org/pipermail/tex-k/2026-August/004377.html
+
+BinDir=${BinDir:-.}
+ExeExt=${ExeExt:-}
+_tex=$BinDir/tex$ExeExt
+
+# in case we're invoked standalone instead of from make.
+test -z "$srcdir" && srcdir=`cd \`dirname $0\`/.. && pwd` # web2c/
+TEXMFCNF=$srcdir/../kpathsea; export TEXMFCNF
+
+tst=parshapewrap
+# Both TeX and tftopl should complain.
+if $_tex -ini "\nonstopmode\parshape 2147483647\end" \
+     </dev/null >$tst.out 2>&1; then
+  echo "$0: TeX should not have succeeded." >&2
+  buggy=1
+elif grep 100.errors $tst.out >/dev/null; then
+  echo "$0: TeX should have quit with capacity exceeded, not 100 errors." >&2
+  buggy=2
+else
+  buggy=0
+fi
+
+if test $buggy -ne 0; then
+  cat $tst.out >&2
+fi
+
+exit $buggy

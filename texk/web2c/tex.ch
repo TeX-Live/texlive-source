@@ -3433,6 +3433,33 @@ shorthand_def: if cur_chr=char_sub_def_code then
 else begin n:=cur_chr; get_r_token; p:=cur_cs; define(p,relax,256);
 @z
 
+% \parshape reads its count with scan_int, so n can be up to 2^31-1. The
+% size argument 2*n+1 is computed as an integer and can wrap to a small
+% negative value before get_node sees it. This check keeps the calculation
+% within the available memory. See tests/parshapewrap.tex.
+%
+% The bound uses the available memory rather than only the integer
+% range. Values such as 1073741823 and 1073741824 still produce the
+% existing capacity error. The change affects only the wrapping range,
+% roughly 2147000000 through 2147483647, because 2*n+1 must wrap to a
+% small negative number for get_node to return a pointer just past
+% lo_mem_max.
+%
+% This is the only get_node call in tex.web whose size argument comes from a
+% user-supplied integer, so the hunk covers this class of problem.
+%
+% Without this change, TeX loops on "Illegal unit of measure (pt inserted)".
+% The patch is at the set_shape: label.
+%
+@x [49.1248] l.23275 - guard \parshape count before computing the get_node size
+  else  begin p:=get_node(2*n+1); info(p):=n;
+@y
+  else  begin
+    if n>(mem_max-mem_min-1) div 2 then {avoid error loop}
+      overflow("main memory size",mem_max+1-mem_min);
+    p:=get_node(2*n+1); info(p):=n;
+@z
+
 @x [49.1252] l.23309 - INI = VIR, so have to do runtime test.
     begin @!init new_patterns; goto done;@;@+tini@/
 @y
