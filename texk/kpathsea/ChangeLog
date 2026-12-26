@@ -1,3 +1,8 @@
+2026-12-26  Akira Kakuto  <kakuto@jcom.zaq.ne.jp>
+
+	* win32lib.c: Avoid out-of-bounds read of the input buffer
+	in kpathsea_getlongpath(). Thanks to Evan Suma Rosenberg.
+
 2026-12-13  Karl Berry  <karl@freefriends.org>
 
 	* tex-file.c (kpathsea_find_file_generic): check for possible
