@@ -1,18 +1,26 @@
-Changes applied to the dvipng-1.18 tree as obtained from:
+Changes applied to the dvipng-1.19 tree as obtained from:
 	http://mirror.ctan.org/dviware/dvipng/
 
-Removed:
-	configure
-	config.h
-	install-sh
-	mkinstalldirs
+Earlier, created Autoconf macro files ../m4/gs-device.m4 and
+../m4/makeinfo.m4 adapting code in aclocal.m4. Most likely no need to
+update unless sources change.
 
-Created Autoconf macro files ../m4/gs-device.m4 and ../m4/makeinfo.m4
-	adapting code in aclocal.m4.
+mv dvipng-src dvipng-prev
+mkdir dvipng-src
 
-Copied these files to ../doc/:
-	dvipng.1
-	dvipng.texi
-	install.texi
-	macros.texi
-	readme.texi
+cd dvipng-src
+tar xf dvipng-*.tar.gz
+rm configure config.{guess,sub,h} install-sh mkinstalldirs
+\cp -pf dvipng.1 dvipng.texi install.texi macros.texi readme.texi \
+        ../doc/
+
+cd ..
+Update ../README and version.ac for version change
+If need be (check diffs), update configure.ac.
+W=/.../Build/source/Work  # assuming normal TL build env
+$W/../reautoconf
+make -C $W/texk/dvipng check
+
+If all is well,
+svn status # ensure no unexpected ? files
+svn commit -m"dvipng $newversion" . ../README

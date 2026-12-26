@@ -31,9 +31,12 @@
 unsigned char   dyn_f;
 int             repeatcount;
 int             poshalf;
+static unsigned char *pk_end;  /* end of the packet being decoded by LoadPK */
 
 static unsigned char getnyb(unsigned char** pos)
 {
+  if (*pos >= pk_end)
+    Fatal("bad PK file, character data ends prematurely");
   if (poshalf == 0) {
     poshalf=1;
     return(**pos / 16);
@@ -133,6 +136,7 @@ void LoadPK(int32_t c, register struct char_entry * ptr)
 
   DEBUG_PRINT(DEBUG_PK,("\n  LOAD PK CHAR\t%d",c));
   pos=ptr->pkdata;
+  pk_end=pos+ptr->length;
   if ((ptr->flag_byte & 7) == 7) n=4;
   else if ((ptr->flag_byte & 4) == 4) n=2;
   else n=1;
@@ -141,6 +145,9 @@ void LoadPK(int32_t c, register struct char_entry * ptr)
   /*
    *  Read character preamble
    */
+  if (ptr->length < (uint32_t)(n == 4 ? 28 : 3 + 5 * n))
+    Fatal("bad PK file %s, character data ends prematurely",
+	  currentfont->name);
   if (n != 4) {
     ptr->tfmw = UNumRead(pos, 3);
     /* +n:   vertical escapement not used */
@@ -200,7 +207,7 @@ void LoadPK(int32_t c, register struct char_entry * ptr)
   ptr->w = shrunk_width;
   ptr->h = shrunk_height;
   pos+=n;
-  if ((buffer = calloc(shrunk_width*shrunk_height*
+  if ((buffer = calloc((size_t)shrunk_width*shrunk_height*
 											 shrinkfactor*shrinkfactor,sizeof(char)))==NULL)
     Fatal("cannot allocate space for pk buffer");
   DEBUG_PRINT(DEBUG_GLYPH,("\nDRAW GLYPH %d\n", (int)c));
@@ -211,6 +218,9 @@ void LoadPK(int32_t c, register struct char_entry * ptr)
       for (i = i_offset; i < (int) width; i++) {    /* get one row */
 	bitweight /= 2;
 	if (bitweight == 0) {
+	  if (pos >= pk_end)
+	    Fatal("bad PK file %s, character data ends prematurely",
+		  currentfont->name);
 	  count = *pos++;
 	  bitweight = 128;
 	}
@@ -231,6 +241,8 @@ void LoadPK(int32_t c, register struct char_entry * ptr)
     for(i=i_offset, j=j_offset; j<height; ) {
       count = pk_packed_num(&pos);
       while (count > 0) {
+	if (j >= height)
+	  Fatal("bad PK file %s, too many bits", currentfont->name);
 	if (i+count < width) {
 	  if (paint_switch)
 	    for(k=0;k<count;k++) {
@@ -258,6 +270,8 @@ void LoadPK(int32_t c, register struct char_entry * ptr)
 	  count -= width-i;
 	  /* Repeat row(s) */
 	  for (;repeatcount>0; repeatcount--,j++) {
+	    if (j >= height)
+	      Fatal("bad PK file %s, too many bits", currentfont->name);
 	    for (i = i_offset; i<width; i++) {
 	      buffer[i+j*width]=buffer[i+(j-1)*width];
 #ifdef DEBUG

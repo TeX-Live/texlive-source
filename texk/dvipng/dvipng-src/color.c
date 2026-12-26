@@ -18,7 +18,7 @@
   License along with this program. If not, see
   <http://www.gnu.org/licenses/>.
 
-  Copyright (C) 2002-2015,2019 Jan-Åke Larsson
+  Copyright (C) 2002-2015,2019 Jan-ï¿½ke Larsson
 
 ************************************************************************/
 
@@ -293,8 +293,9 @@ void stringrgb(const char* color,int *r,int *g,int *b)
     c = NEXTFLOAT255(color);
     m = NEXTFLOAT255(color);
     y = NEXTFLOAT255(color);
-    if (k)
+    if (k) {
       k = NEXTFLOAT255(color);
+    }
     *r = c+k<255 ? 255-(c+k) : 0;
     *g = m+k<255 ? 255-(m+k) : 0;
     *b = y+k<255 ? 255-(y+k) : 0;

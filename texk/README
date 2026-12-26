@@ -29,7 +29,7 @@ chktex 1.7.10 - checked 03mar26
   https://mirror.ctan.org/support/chktex/
   https://download.savannah.gnu.org/releases/chktex/
 
-cjkutils 4.8.5 - checked 21jan26
+cjkutils 4.8.5 - checked 26dec26
   https://git.savannah.gnu.org/gitweb/?p=cjk.git;a=summary
   https://www.nongnu.org/cjk/
 
@@ -49,17 +49,18 @@ dvidvi - maintained here
 
 dviljk - maintained here, by Joachim Schrod et al.
 
-dviout-util - by Japanese TeX Development Community (Hironobu, Takuji et al.)
+dviout-util - by Japanese TeX Development Community
   https://github.com/texjporg/tex-jp-build
   but also: https://github.com/aminophen/dviout-util
 
-dvipdfm-x - maintained here, by us, contains
-  dvipdfmx and xdvipdfmx.
+dvipdfm-x - maintained here, by us (most Japanese TeX Development Community),
+  contains dvipdfmx and xdvipdfmx.
     old info: https://project.ktug.org/dvipdfmx/
 
-dvipng 1.18 - checked 5feb25
+dvipng 1.19 - checked 26dec26
   https://mirror.ctan.org/dviware/dvipng/
   aka https://mirror.ctan.org/dviware/dvipng.zip
+  or https://download.savannah.nongnu.org/releases/dvipng/
 
 dvipos - maintained here, by us
 
@@ -82,10 +83,10 @@ lcdf-typetools 2.110 - checked 01sep23
 
 makeindexk - maintained here, by us
 
-makejvf - by Japanese TeX Development Community (Takuji, Hironobu et al.)
+makejvf - by Japanese TeX Development Community
   https://github.com/texjporg/tex-jp-build
 
-mendexk - by Japanese TeX Development Community (Takuji, Hironobu et al.)
+mendexk - by Japanese TeX Development Community
   https://github.com/texjporg/tex-jp-build
 
 musixtnt 2016-01-30 - checked 15mar20
@@ -96,10 +97,10 @@ ps2pk - maintained here, by us
 psutils 1.23 - checked 16jan14
   https://github.com/rrthomas/psutils/releases/
 
-ptexenc - maintained here, by us (Akira et al.)
+ptexenc - maintained here, by us
   but also: https://github.com/texjporg/tex-jp-build
 
-seetexk - maintained here, by us (Takuji, Hironobu et al.)
+seetexk - maintained here, by Japanese TeX Development Community
 
 tex4htk - part of tex4ht, needs full release
   https://tug.org/tex4ht/

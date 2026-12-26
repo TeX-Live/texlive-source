@@ -520,14 +520,13 @@ void SetSpecial(char *start, char *end, int32_t hh, int32_t vv)
       if (image.filename == NULL) {
         wchar_t *wnam;
         char *tmpnam;
-        int tmpcp;
-        tmpcp = file_system_codepage;
+        int tmpcp = file_system_codepage;
         file_system_codepage = CP_UTF8;
         tmpnam = kpse_find_file(psname,kpse_pict_format,0);
         if (tmpnam) {
-          wnam = get_wstring_from_mbstring(CP_UTF8, tmpnam, wnam=NULL);
+          wnam = get_wstring_from_mbstring(CP_UTF8, tmpnam, NULL);
           if (wnam) {
-            image.filename = get_mbstring_from_wstring(tmpcp, wnam, image.filename=NULL);
+            image.filename = get_mbstring_from_wstring(tmpcp, wnam, NULL);
             free(wnam);
           }
           free(tmpnam);

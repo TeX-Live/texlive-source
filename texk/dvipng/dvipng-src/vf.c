@@ -50,7 +50,7 @@ int32_t SetVF(struct char_entry* ptr)
 
 void InitVF(struct font_entry * tfontp)
 {
-  unsigned char* position;
+  unsigned char* position,*end;
   int length;
   struct char_entry *tcharptr;
   uint32_t c=0;
@@ -61,11 +61,17 @@ void InitVF(struct font_entry * tfontp)
   if (MmapFile(tfontp->name,&(tfontp->fmmap)))
     Fatal("font file %s unusable", tfontp->name);
   position=(unsigned char*)tfontp->fmmap.data;
+  end=position+tfontp->fmmap.size;
+  if (tfontp->fmmap.size < 3)
+    Fatal("bad VF file %s, data ends prematurely",tfontp->name);
   if (*(position) != PRE)
     Fatal("unknown font format in file %s",tfontp->name);
   if (*(position+1) != VF_ID)
       Fatal( "wrong version %d of vf file %s (should be 202)",
 	     (int)*(position+1),tfontp->name);
+  /* the comment, and the checksum and design size that follow it */
+  if (end - position < 3 + *(position+2) + 8)
+    Fatal("bad VF file %s, data ends prematurely",tfontp->name);
   DEBUG_PRINT(DEBUG_VF,("\n  VF_PRE:\t'%.*s'",
 		(int)*(position+2), position+3));
   position = position+3 + *(position+2);
@@ -78,14 +84,19 @@ void InitVF(struct font_entry * tfontp)
   tfontp->vffontnump=NULL;
   /* Read font definitions */
   position += 8;
-  while(*position >= FNT_DEF1 && *position <= FNT_DEF4) {
+  while(position < end && *position >= FNT_DEF1 && *position <= FNT_DEF4) {
+    length = dvi_commandlength[*position];
+    if (end - position < length ||
+	end - position < length + *(position + length-1) + *(position+length-2))
+      Fatal("bad VF file %s, data ends prematurely",tfontp->name);
     DEBUG_PRINT(DEBUG_VF,("\n  @%ld VF:\t%s",
 			  (long)((char *)position - tfontp->fmmap.data),
 			  dvi_commands[*position]));
     FontDef(position,tfontp);
-    length = dvi_commandlength[*position];
     position += length + *(position + length-1) + *(position+length-2);
   }
+  if (tfontp->vffontnump == NULL)
+    Fatal("bad VF file %s, no font definitions",tfontp->name);
   /* Default font is the first defined */
   tfontnump = tfontp->vffontnump;
   while (tfontnump->next != NULL) {
@@ -93,11 +104,13 @@ void InitVF(struct font_entry * tfontp)
   }
   tfontp->defaultfont=tfontnump->k;
   /* Read char definitions */
-  while(*position < FNT_DEF1) {
+  while(position < end && *position < FNT_DEF1) {
     DEBUG_PRINT(DEBUG_VF,("\n@%ld VF CHAR:\t",
 			  (long)((char *)position - tfontp->fmmap.data)));
     if ((tcharptr=malloc(sizeof(struct char_entry)))==NULL)
       Fatal("cannot allocate memory for VF char entry");
+    if (end - position < (*position == LONG_CHAR ? 13 : 5))
+      Fatal("bad VF file %s, data ends prematurely",tfontp->name);
     switch (*position) {
     case LONG_CHAR:
       tcharptr->length = UNumRead(position+1,4);
@@ -111,6 +124,8 @@ void InitVF(struct font_entry * tfontp)
       tcharptr->tfmw = UNumRead(position+2,3);
       position += 5;
     }
+    if (tcharptr->length > (size_t)(end - position))
+      Fatal("bad VF file %s, data ends prematurely",tfontp->name);
     DEBUG_PRINT(DEBUG_VF,("%d %d %d",tcharptr->length,c,tcharptr->tfmw));
     tcharptr->tfmw = (int32_t)
       ((int64_t) tcharptr->tfmw * tfontp->s / (1 << 20));
@@ -121,6 +136,8 @@ void InitVF(struct font_entry * tfontp)
     tcharptr->data=position;
     position += tcharptr->length;
   }
+  if (position >= end)
+    Fatal("bad VF file %s, no postamble",tfontp->name);
 }
 
 

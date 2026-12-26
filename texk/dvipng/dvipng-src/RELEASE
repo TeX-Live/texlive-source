@@ -1,10 +1,9 @@
-Release notes for version 1.18 of the dvipng package:
+Release notes for version 1.19 of the dvipng package:
 
 This program makes PNG graphics from DVI files as obtained from TeX
 and its relatives.
 
 
-This is a bugfix release that removes division-by-zero errors from faulty DVI, avoids unneeded GhostScript calls, and gives more informative error messages for missing image files
-
+This is a bugfix release that checks for faulty VF and PK files and handles UTF8 image names better on Windows.
 
 Report any bugs you find, see README for instructions.

@@ -9,8 +9,8 @@ dvipng [options] [filename] -
 @c man end
 @end ifset
 
-@set version 1.17
-@set month-year January 2020
+@set version 1.19
+@set month-year December 2026
 
 @c Put everything in one index (arbitrarily chosen to be the concept index).
 @syncodeindex fn cp

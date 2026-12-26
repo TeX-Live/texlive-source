@@ -118,6 +118,7 @@ struct psfontmap* FindSubFont(struct psfontmap* entry, char* fontname)
   struct subfont *temp=subfontp;
   char *sfdspec=entry->tfmname,*sfdwant=fontname,
     *sfdname,*infix,*postfix;
+  size_t want_len,postfix_len,infix_len;
 
   while (*sfdspec!='\0' && *sfdspec==*sfdwant) {
     sfdspec++;
@@ -139,13 +140,19 @@ struct psfontmap* FindSubFont(struct psfontmap* entry, char* fontname)
   sfdname[postfix-sfdspec]='\0';
   /* Check postfix */
   postfix++;
-  if (strcmp(sfdwant+strlen(sfdwant)-strlen(postfix),postfix)!=0)
+  want_len=strlen(sfdwant);
+  postfix_len=strlen(postfix);
+  if (postfix_len>want_len ||
+      strcmp(sfdwant+want_len-postfix_len,postfix)!=0) {
+    free(sfdname);
     return(NULL);
+  }
   /* Extract infix */
-  if ((infix=malloc(strlen(sfdwant)-strlen(postfix)+1))==NULL)
+  infix_len=want_len-postfix_len;
+  if ((infix=malloc(infix_len+1))==NULL)
     Fatal("cannot allocate memory for subfont infix");
-  strncpy(infix,sfdwant,strlen(sfdwant)-strlen(postfix));
-  infix[strlen(sfdwant)-strlen(postfix)]='\0';
+  memcpy(infix,sfdwant,infix_len);
+  infix[infix_len]='\0';
   DEBUG_PRINT(DEBUG_ENC,("\n  SUBFONT %s %s %s",fontname,sfdname,infix));
   /* Find subfont */
   while(temp!=NULL

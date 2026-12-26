@@ -18,12 +18,12 @@
 #  License along with this program. If not, see
 #  <http://www.gnu.org/licenses/>.
 #
-#  Copyright (C) 2002-2015,2019 Jan-Åke Larsson
+#  Copyright (C) 2002-2015,2019 Jan-ï¿½ke Larsson
 #
 #************************************************************************
 
 # Process this file with autoconf to produce a configure script.
-AC_INIT([dvipng],[1.18],[dvipng@nongnu.org])
+AC_INIT([dvipng],[1.19],[dvipng@nongnu.org])
 AC_CONFIG_SRCDIR([dvipng.c])
 
 AC_ARG_ENABLE(debug,

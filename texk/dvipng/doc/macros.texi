@@ -17,7 +17,7 @@ You should have received a copy of the GNU Lesser General Public
 License along with this program. If not, see
 <http://www.gnu.org/licenses/>.
 
-Copyright @copyright{} 2002-2008 Jan-@AA{}ke Larsson
+Copyright @copyright{} 2002-2008 2025 Jan-@AA{}ke Larsson
 @end ignore
 
 @ifclear macros
@@ -26,9 +26,6 @@ Copyright @copyright{} 2002-2008 Jan-@AA{}ke Larsson
 AUC@TeX{}
 @end macro
 @ifnottex
-@macro LaTeX {}
-La@TeX{}
-@end macro
 @macro previewlatex {}
 preview-latex
 @end macro
@@ -52,7 +49,6 @@ preview-latex
 @end ifset
 @end ifnottex
 @tex
-\gdef\LaTeX{L\kern-.36em\raise.3ex\hbox{\sc{a}}\kern-.15em\TeX}
 \gdef\previewlatex{Preview-\LaTeX}
 \ifx\acronym\undefined \gdef\acronym#1{{\smallcaps \lowercase{#1}}} \fi
 \ifx\env\undefined \global\let\env=\code \fi

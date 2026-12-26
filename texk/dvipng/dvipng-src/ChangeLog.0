@@ -1,8 +1,8 @@
-2004-01-16  Jan-�ke Larsson  <jalar@mai.liu.se>
+2004-01-16  Jan-Åke Larsson  <jalar@mai.liu.se>
 
 	* font.c: fix compile without FT2
 
-2004-01-12  Jan-Ake Larsson  <jalar@mai.liu.se>
+2004-01-12  Jan-Åke Larsson  <jalar@mai.liu.se>
 
 	* RELEASE: Prepare for 0.9
 
@@ -22,18 +22,18 @@
 	* readme.texi: 
 	* special.c: Fix tightpage behaviour
 
-2004-01-09  Jan-Ake Larsson  <jalar@mai.liu.se>
+2004-01-09  Jan-Åke Larsson  <jalar@mai.liu.se>
 	
 	* special.c: Add preview-latex's "tightpage" code
 
-2004-01-08  Jan-Ake Larsson  <jalar@mai.liu.se>
+2004-01-08  Jan-Åke Larsson  <jalar@mai.liu.se>
 
 	* dvipng.texi:
 	* configure.ac: Prepare for 0.9
 
-	* Makefile.in: clean target 
+	* MÅkefile.in: clean target 
 
-2004-01-07  Jan-Ake Larsson  <jalar@mai.liu.se>
+2004-01-07  Jan-Åke Larsson  <jalar@mai.liu.se>
 
 	* color.c: 
 	* draw.c: 
@@ -63,13 +63,13 @@
 
 	* dvipng.h: Adjust for freetype >= 2.1.6
 
-2003-12-15  Jan-Ake Larsson  <jalar@mai.liu.se>
+2003-12-15  Jan-Åke Larsson  <jalar@mai.liu.se>
 
 	* tfm.c:
 	* fontmap.c: 
 	* font.c: Fix freeeeeeeeeing
 
-2003-12-08  Jan-Ake Larsson  <jalar@mai.liu.se>
+2003-12-08  Jan-Åke Larsson  <jalar@mai.liu.se>
 
 	* dvipng.texi: 
 	* configure.ac: 
@@ -84,18 +84,18 @@
 
 	* test_dvipng.tex: A nice equation is true. Behave!
 
-2003-12-07  Jan-Ake Larsson  <jalar@mai.liu.se>
+2003-12-07  Jan-Åke Larsson  <jalar@mai.liu.se>
 
 	* enc.c: Encodings are _ps_header_s
 
-2003-12-05  Jan-�ke Larsson  <jalar@mai.liu.se>
+2003-12-05  Jan-�ke Larsson  <jalar@mai.liu.se>
 
 	* misc.c:
 	* dvipng.texi:
 	* dvipng.h:
 	* draw.c: Change --baseline to --depth 
 
-2003-12-01  Jan-Ake Larsson  <jalar@mai.liu.se>
+2003-12-01  Jan-Åke Larsson  <jalar@mai.liu.se>
 
 	* draw.c: 
 	* dvipng.h: 
@@ -107,10 +107,10 @@
 
 	* ppagelist.c:
 	* misc.c:
-	* dvipng.texi: Make negative pages render. Now -pp handles
-	negative pages gracefully too. Remove -pp code taken from dvips.
+	* dvipng.texi: MÅke negative pages render. Now -pp handles
+	negative pages gracefully too. Remove -pp code tÅken from dvips.
 	
-2003-11-30  Jan-Ake Larsson  <jalar@mai.liu.se>
+2003-11-30  Jan-Åke Larsson  <jalar@mai.liu.se>
 
 	* draw.c: 
 	* dvipng.c: 
@@ -124,7 +124,7 @@
 	* vf.c: Include alloca.h when necessary, start preparing
 	transition to subpixel rendering, do proper cleanup on exit
 
-2003-11-18  Jan-�ke Larsson  <jalar@mai.liu.se>
+2003-11-18  Jan-�ke Larsson  <jalar@mai.liu.se>
 
 	* enc.c: Fix bug 
 
@@ -133,16 +133,16 @@
 	* font.c:
 	* dvipng.h: Add fallback from FT to PK
 	
-2003-11-14  Jan-�ke Larsson  <jalar@mai.liu.se>
+2003-11-14  Jan-�ke Larsson  <jalar@mai.liu.se>
 
-	* Makefile.in: Use $DESTDIR
+	* MÅkefile.in: Use $DESTDIR
 
-2003-11-06  Jan-�ke Larsson  <jalar@mai.liu.se>
+2003-11-06  Jan-�ke Larsson  <jalar@mai.liu.se>
 
 	* special.c: Fix postscript inclusion: placement and
 	background color
 
-2003-10-17  Jan-�ke Larsson  <jalar@mai.liu.se>
+2003-10-17  Jan-�ke Larsson  <jalar@mai.liu.se>
 
 	* misc.c:
 	* font.c:
@@ -154,11 +154,11 @@
 	* ft.c: Apparently FreeType hinting is a no-no. Load glyphs
 	with FT_LOAD_NO_HINTING. Only then output is acceptable.
 
-2003-10-15  Jan-�ke Larsson  <jalar@mai.liu.se>
+2003-10-15  Jan-�ke Larsson  <jalar@mai.liu.se>
 
 	* fontmap.c: Remove erroneous match
 
-2003-10-13  Jan-�ke Larsson  <jalar@mai.liu.se>
+2003-10-13  Jan-�ke Larsson  <jalar@mai.liu.se>
 
 	* font.c: Fix font searching order
 
@@ -168,25 +168,25 @@
 	* psfontmap.c:
 	* configure.ac: Rename psfontmap.c to fontmap.c
 
-2003-10-08  Jan-Ake Larsson  <jalar@mai.liu.se>
+2003-10-08  Jan-Åke Larsson  <jalar@mai.liu.se>
 
 	* psfontmap.c: Add third bare word: encoding
 
-2003-10-07  Jan-Ake Larsson  <jalar@mai.liu.se>
+2003-10-07  Jan-Åke Larsson  <jalar@mai.liu.se>
 
 	* misc.c:
 	* dvipng.texi: Allow for -- on options
 
 	* configure.ac: Prepare for 0.7 
 
-	* Makefile.in: Adjust hint
+	* MÅkefile.in: Adjust hint
 
 	* configure.ac:
 	* config.h.in: Fix helptext in config.h.in
 
 	* test_dvipng.tex: Add some tests for ligatures and sizes
 
-2003-10-03  Jan-�ke Larsson  <jalar@mai.liu.se>
+2003-10-03  Jan-�ke Larsson  <jalar@mai.liu.se>
 
 	* readme.texi: Document new font support and switches
 
@@ -200,29 +200,29 @@
 	* dvipng.h:
 	* color.c: Load and use psnames.def 
 
-2003-09-28  Jan-Ake Larsson  <jalar@mai.liu.se>
+2003-09-28  Jan-Åke Larsson  <jalar@mai.liu.se>
 
 	* misc.c: Warn for all bad options 
 
-2003-09-24  Jan-Ake Larsson  <jalar@mai.liu.se>
+2003-09-24  Jan-Åke Larsson  <jalar@mai.liu.se>
 
 	* dvipng.texi:
 	* install.texi:
 	* misc.c: Fix documentation
 
-2003-09-23  Jan-Ake Larsson  <jalar@mai.liu.se>
+2003-09-23  Jan-Åke Larsson  <jalar@mai.liu.se>
 
 	* ft.c:
 	* enc.c:
 	* dvipng.h: Only load encodings once
 
-2003-09-18  Jan-�ke Larsson  <jalar@mai.liu.se>
+2003-09-18  Jan-�ke Larsson  <jalar@mai.liu.se>
 
 	* draw.c:
 	* dvipng.h:
 	* misc.c: Add -baseline switch 
 
-2003-09-17  Jan-Ake Larsson  <jalar@mai.liu.se>
+2003-09-17  Jan-Åke Larsson  <jalar@mai.liu.se>
 
 	* font.c: Remove compiler warning 
 
@@ -230,10 +230,10 @@
 	* psfontmap.c:
 	* dvipng.c:
 	* configure.ac: Fix SELFAUTO... variables if dvipng is not
-	being installed in main texmf tree. This will make it find config
+	being installed in main texmf tree. This will mÅke it find config
 	files and fonts anyway. 
 
-2003-09-16  Jan-Ake Larsson  <jalar@mai.liu.se>
+2003-09-16  Jan-Åke Larsson  <jalar@mai.liu.se>
 
 	* tfm.c:
 	* psfontmap.c:
@@ -255,9 +255,9 @@
 
 	* configure.ac:
 	* config.h.in:
-	* Makefile.in: Adjust for freetype things 
+	* MÅkefile.in: Adjust for freetype things 
 
-2003-08-29  Jan-�ke Larsson  <jalar@mai.liu.se>
+2003-08-29  Jan-�ke Larsson  <jalar@mai.liu.se>
 
 	* special.c: fix color handling 
 
@@ -269,17 +269,17 @@
 	* dvipng.h: 
 	* configure.ac:
 	* config.h.in: 
-	* Makefile.in: Change handling of the DEBUG and TIMING
+	* MÅkefile.in: Change handling of the DEBUG and TIMING
 	flags
 
-2003-08-26  Jan-�ke Larsson  <jalar@mai.liu.se>
+2003-08-26  Jan-�ke Larsson  <jalar@mai.liu.se>
 
 	* RELEASE, dvipng.texi, configure.ac:
 	prepare for 0.6
 
-	* Makefile.in: another install-docs fix
+	* MÅkefile.in: another install-docs fix
 
-2003-08-13  Jan-�ke Larsson  <jalar@mai.liu.se>
+2003-08-13  Jan-�ke Larsson  <jalar@mai.liu.se>
 
 	* configure.ac: new test (ps inclusion speedup)
 
@@ -289,9 +289,9 @@
 	* special.c: speedup for ps image inclusion, fix SetSpecial
 	call
 
-	* Makefile.in: fix install-docs 
+	* MÅkefile.in: fix install-docs 
 
-2003-08-04  Jan-�ke Larsson  <jalar@mai.liu.se>
+2003-08-04  Jan-�ke Larsson  <jalar@mai.liu.se>
 
 	* special.c: Argh!, fix compilation for non-truecolor version
 
@@ -313,7 +313,7 @@
 
 	* draw.c: Small adjustments
 
-2003-07-30  Jan-�ke Larsson  <jalar@mai.liu.se>
+2003-07-30  Jan-�ke Larsson  <jalar@mai.liu.se>
 
 	* draw.c: Fix two bugs so that bounding box again is
 	correct
@@ -321,7 +321,7 @@
 	* configure.ac: configuration printout improved
 
 
-2003-07-02  Jan-�ke Larsson  <jalar@mai.liu.se>
+2003-07-02  Jan-�ke Larsson  <jalar@mai.liu.se>
 
 	* dvipng.h: Add prototypes 
 
@@ -329,7 +329,7 @@
 
 	* RELEASE: prepare for 0.4
 
-2003-07-01  Jan-�ke Larsson  <jalar@mai.liu.se>
+2003-07-01  Jan-�ke Larsson  <jalar@mai.liu.se>
 
 	* draw.c, set.c:
 	Fix rules (again), this time taking maxdrift into account.
@@ -340,7 +340,7 @@
 
 	* readme.texi: Add todo
 
-2003-06-30  Jan-�ke Larsson  <jalar@mai.liu.se>
+2003-06-30  Jan-�ke Larsson  <jalar@mai.liu.se>
 
 	* dvipng.texi: small fixes 
 
@@ -364,22 +364,22 @@
 	* config.h.in: 
 	* configure.ac: New tests for gd bells and whistles  
 
-	* Makefile.in: Clean README 
+	* MÅkefile.in: Clean README 
 
 	* .cvsignore: More files 
 
-2003-06-23  Jan-�ke Larsson  <jalar@mai.liu.se>
+2003-06-23  Jan-�ke Larsson  <jalar@mai.liu.se>
 
 	* configure.ac:
 	* config.h.in: Added tests for newly added C code 
 
-	* Makefile.in: 
+	* MÅkefile.in: 
 	* dvipng.texi: Reflect move of readme 
 
 	* README: 
 	* readme.texi:  Moved from README to readme.texi
 
-2003-06-19  Jan-�ke Larsson  <jalar@mai.liu.se>
+2003-06-19  Jan-�ke Larsson  <jalar@mai.liu.se>
 
 	* special.c: Fix crash on file not found
 
@@ -391,9 +391,9 @@
 	* pk.c: 
 	* draw.c: Include header only used in this file, here. 
 
-	* commands.h: Make draw.c compile without -DDEBUG
+	* commands.h: MÅke draw.c compile without -DDEBUG
 
-	* Makefile.in: Use --disable-debug, fix docs
+	* MÅkefile.in: Use --disable-debug, fix docs
 	generation/install, and add 'test' target. 
 
 	* README: Update info 
@@ -406,9 +406,9 @@
 
 	* dvipng.h: Fix FreeBSD non-C99 header issue 
 
-2003-06-12  Jan-�ke Larsson  <jalar@mai.liu.se>
+2003-06-12  Jan-�ke Larsson  <jalar@mai.liu.se>
 
-	* Makefile.in: Fix SunOS make suffix rule wierdness
+	* MÅkefile.in: Fix SunOS mÅke suffix rule wierdness
 
 	* color.c: Change comment 
 
@@ -417,14 +417,14 @@
 	* dvipng.h (PIXROUND): Round down instead of up, SetRule
 	now has its own rounding mechanism
 
-	* set.c (SetRule): Refine rule drawing, make sure rule is
+	* set.c (SetRule): Refine rule drawing, mÅke sure rule is
 	inside bounding box 
 
-2003-06-10  Jan-�ke Larsson  <jalar@mai.liu.se>
+2003-06-10  Jan-�ke Larsson  <jalar@mai.liu.se>
 
 	* README:
 	* RELEASE:
-	* Makefile.in:
+	* MÅkefile.in:
 	* configure.ac:
 	* dvipng.texi: Prepare for 0.3 
 
@@ -450,7 +450,7 @@
 	* dvipng.h: Enable -o for output file, simplify DEBUG_PRINT
 	macro
 
-2003-04-17  Jan-Ake Larsson  <jalar@mai.liu.se>
+2003-04-17  Jan-Åke Larsson  <jalar@mai.liu.se>
 
 	* install.texi:
 	* dvipng.texi: Rewrite stuff 
@@ -464,15 +464,15 @@
 	through two pipes.
 
 	* configure.ac: 
-	* Makefile.in: Make docs
+	* MÅkefile.in: MÅke docs
 
-2003-04-15  Jan-�ke Larsson  <jalar@mai.liu.se>
+2003-04-15  Jan-�ke Larsson  <jalar@mai.liu.se>
 
 	* macros.texi: Added
 
 	* install.texi, dvipng.texi: Initial version
 
-2003-03-28  Jan-�ke Larsson  <jalar@mai.liu.se>
+2003-03-28  Jan-�ke Larsson  <jalar@mai.liu.se>
 
 	* README: 
 	* RELEASE: Release 0.2, PostScript type1 font support and
@@ -491,14 +491,14 @@
 	* RELEASE: 
 	* README: Added files to repository
 
-2003-03-12  Jan-�ke Larsson  <jalar@mai.liu.se>
+2003-03-12  Jan-�ke Larsson  <jalar@mai.liu.se>
 
 	* dvi.c (DVIFollowToggle): 
 	* misc.c (DecodeArgs): 
 	* dvipng.h: Added '-follow' switch, and code that
 	implements a follow mode. 
 
-2003-02-27  Jan-�ke Larsson  <jalar@mai.liu.se>
+2003-02-27  Jan-�ke Larsson  <jalar@mai.liu.se>
 
 	* draw.c (DrawPages): 
 	* misc.c (Message): Speed up slightly when not in DEBUG
@@ -508,9 +508,9 @@
 
 	* set.c (SetRule): Reposition rules, one dot up.
 
-2003-01-30  Jan-�ke Larsson  <jalar@mai.liu.se>
+2003-01-30  Jan-�ke Larsson  <jalar@mai.liu.se>
 
-	* Makefile.in: 
+	* MÅkefile.in: 
 	* configure.ac: Fix includes and linking
 
 	* draw.c: 
@@ -521,7 +521,7 @@
 
 	* dvipng.h: simplify includes
 
-2003-01-15  Jan-Ake Larsson  <jalar@mai.liu.se>
+2003-01-15  Jan-Åke Larsson  <jalar@mai.liu.se>
 
 	* misc.c: Use autoconf's stuff, use atoi, fix warning
 	message
@@ -538,7 +538,7 @@
 
 	* configure.ac: Require gd and kpathsea 
 
-2002-12-03  Jan-Ake Larsson  <jalar@mai.liu.se>
+2002-12-03  Jan-Åke Larsson  <jalar@mai.liu.se>
 
 	* draw.c: unfinished change: repairing
 
@@ -554,7 +554,7 @@
 	* dvipng.h:
 	* draw.c: 
 	* dvi.c: 
-	* ppagelist.c: make dvi data more local 
+	* ppagelist.c: mÅke dvi data more local 
 
 	* .cvsignore: 
 	* dvipng.h:
@@ -564,15 +564,15 @@
 	* dvipng.c:
 	* configure.ac:
 	* config.h.in: 
-	* Makefile.in: autoconfiscate
+	* MÅkefile.in: autoconfiscate
 
-2002-11-07  Jan-Ake Larsson  <jalar@mai.liu.se>
+2002-11-07  Jan-Åke Larsson  <jalar@mai.liu.se>
 
 	* dvipng.h: 
 	* dvipng.c (main):
 	* dvi.c (DVIReOpen): Don't re-init, re-open 
 
-2002-10-31  Jan-Ake Larsson  <jalar@mai.liu.se>
+2002-10-31  Jan-Åke Larsson  <jalar@mai.liu.se>
 
 	* dvipng.h: 
 	* dvi.c: Remove globals and Reopen DVI on change (check
@@ -580,11 +580,11 @@
 	
 	* dvipng.c: Reopen DVI on change (check mtime) 
 
-2002-10-30  Jan-Ake Larsson  <jalar@mai.liu.se>
+2002-10-30  Jan-Åke Larsson  <jalar@mai.liu.se>
 
 	* pk.c: Declaration moved here from dvipng.h
 
-	* Makefile: No io.c, no pagequeue.c but ppagelist.c 
+	* MÅkefile: No io.c, no pagequeue.c but ppagelist.c 
 
 	* dvipng.h: Rearranged, some new declarations 
 
@@ -608,13 +608,13 @@
 
 	* .cvsignore: Additions
 
-2002-10-24  Jan-Ake Larsson  <jalar@mai.liu.se>
+2002-10-24  Jan-Åke Larsson  <jalar@mai.liu.se>
 
 	* dvipng.c (main):
 	* dvipng.h:
 	* misc.c (DecodeString): Improve stdin parser 
 
-2002-10-21  Jan-Ake Larsson  <jalar@mai.liu.se>
+2002-10-21  Jan-Åke Larsson  <jalar@mai.liu.se>
 
 	* dvipng.h: Remove globals, fix message output
 
@@ -631,7 +631,7 @@
 	* misc.c (DecodeArgs, Message): Fix -d option, remove
 	globals, fix message output 
 
-2002-10-16  Jan-Ake Larsson  <jalar@mai.liu.se>
+2002-10-16  Jan-Åke Larsson  <jalar@mai.liu.se>
 
 	* dvipng.h: Remove globals
 
@@ -646,7 +646,7 @@
 
 	* draw.c (DoPages): Do more normal read-ahead 
 
-2002-10-15  Jan-Ake Larsson  <jalar@mai.liu.se>
+2002-10-15  Jan-Åke Larsson  <jalar@mai.liu.se>
 
 	* pk.c, font.c: Minor change
 
@@ -655,7 +655,7 @@
 	* pagequeue.c, dvipng.h, dvipng.c,
 	dvi.c, draw.c: Simplify, remove (some) globals
 
-2002-10-14  Jan-Ake Larsson  <jalar@mai.liu.se>
+2002-10-14  Jan-Åke Larsson  <jalar@mai.liu.se>
 
 	* misc.c, dvipng.h, draw.c:
 	Added '-T tight' switch
@@ -679,7 +679,7 @@
 	* set.c (SetChar): add a 'break' to the end of the switch
 	statements (prevents a warning with gcc 3.2).
 
-2002-10-11  Jan-Ake Larsson  <jalar@mai.liu.se>
+2002-10-11  Jan-Åke Larsson  <jalar@mai.liu.se>
 
 	* special.c: Fix DEBUG, prototypes, and code pruning
 
@@ -690,7 +690,7 @@
 	dvipng.h, dvipng.c: Fix pagelist and DEBUG
 
 
-2002-09-20  Jan-Ake Larsson  <jalar@imf.au.dk>
+2002-09-20  Jan-Åke Larsson  <jalar@imf.au.dk>
 
 	* dvipng.h: change font structures, add dvi struct, remove old
 	global variables, include relevant bits of config.h, restructure
@@ -717,11 +717,11 @@
 
 	* dvi.c: use dvi struct
 
-	* Makefile: config.h removed
+	* MÅkefile: config.h removed
 
 	* config.h, klibtool, klibtool.config: removed.
 
-2002-08-30  Jan-Ake Larsson  <jalar@imf.au.dk>
+2002-08-30  Jan-Åke Larsson  <jalar@imf.au.dk>
 
 	* dvi.c: fix bug in STRSIZE zap
 
@@ -735,7 +735,7 @@
 	* set.c: Fix FormFeed bug (outfilename wrong), and background
 	transparency
 
-2002-08-29  Jan-Ake Larsson  <jalar@imf.au.dk>
+2002-08-29  Jan-Åke Larsson  <jalar@imf.au.dk>
 
 	* dvipng.h: type changes, dvi-io abstraction
 
@@ -756,7 +756,7 @@
 
 	* misc.c: dvi fopen moved to dvi.c, type changes
 
-	* Makefile: pagelist.o gone, dvi.o new
+	* MÅkefile: pagelist.o gone, dvi.o new
 
 	* draw.c: SetVF moved to vf.c, type and dvi-io abstraction
 	changes
@@ -769,14 +769,14 @@
 
 	* pagelist.c: Functionality moved to dvi.c
 
-	* special.c: DoSpecial now takes a const char* argument, as
+	* special.c: DoSpecial now tÅkes a const char* argument, as
 	opposed to before.
 
-2002-08-19  Jan-Ake Larsson  <jalar@imf.au.dk>
+2002-08-19  Jan-Åke Larsson  <jalar@imf.au.dk>
 
 	* misc.c: Added -mode switch
 
-2002-08-14  Jan-Ake Larsson  <jalar@imf.au.dk>
+2002-08-14  Jan-Åke Larsson  <jalar@imf.au.dk>
 
 	* dvipng.h: VF additions, general cleanup
 
@@ -790,7 +790,7 @@
 
 	* special.c, set.c: Scale always equal h/v
 
-	* Makefile: Make vf.o
+	* MÅkefile: MÅke vf.o
 
 	* io.c: Start pre-conversion to mmap. Much still to be done.
 
@@ -798,17 +798,17 @@
 
 	* vf.c: VF support added to dvipng
 
-2002-06-24  Jan-Ake Larsson  <jalar@imf.au.dk>
+2002-06-24  Jan-Åke Larsson  <jalar@imf.au.dk>
 
-	* Makefile: Cleaned. Vacuumed, in fact.
+	* MÅkefile: Cleaned. Vacuumed, in fact.
 
-2002-06-19  Jan-Ake Larsson  <jalar@imf.au.dk>
+2002-06-19  Jan-Åke Larsson  <jalar@imf.au.dk>
 
 	* pagelist.c: remove Debug bug (!)
 
-2002-06-13  Jan-Ake Larsson  <jalar@imf.au.dk>
+2002-06-13  Jan-Åke Larsson  <jalar@imf.au.dk>
 
-	* Makefile: new object files
+	* MÅkefile: new object files
 
 	* special.c, set.c, dvipng.h: cleanup
 
@@ -824,7 +824,7 @@
 
 	* commands.h: minor adjustments
 
-2002-06-12  Jan-Ake Larsson  <jalar@imf.au.dk>
+2002-06-12  Jan-Åke Larsson  <jalar@imf.au.dk>
 
 	* special.c: on unimplemented \special, give pixel position
 
@@ -834,16 +834,16 @@
 
 	* dvipng.c: prompt on stdin interface
 
-2002-06-11  Jan-Ake Larsson  <jalar@imf.au.dk>
+2002-06-11  Jan-Åke Larsson  <jalar@imf.au.dk>
 
 	* set.c (SetChar): load chars on PASS_DRAW <sigh>
 	-T -O bug fixed
 	
-2002-06-11  Jan-Ake Larsson  <jalar@imf.au.dk>
+2002-06-11  Jan-Åke Larsson  <jalar@imf.au.dk>
 
 	* set.c: Cleanup. Still buggy wrt -O, though.
 
-	* Makefile: DEBUG on for now, postamble.? removed
+	* MÅkefile: DEBUG on for now, postamble.? removed
 
 	* postamble.c: Postamble is no longer read
 
@@ -858,7 +858,7 @@
 
 	* misc.c: Fix DVI init + cleanup
 
-2002-05-30  Jan-Ake Larsson  <jalar@imf.au.dk>
+2002-05-30  Jan-Åke Larsson  <jalar@imf.au.dk>
 
 	* misc.c: Transparent border: '-bd'
 
@@ -866,7 +866,7 @@
 
 	* dvipng.c, font.c: Tidying up
 
-2002-05-29  Jan-Ake Larsson  <jalar@imf.au.dk>
+2002-05-29  Jan-Åke Larsson  <jalar@imf.au.dk>
 
 	* color.c: Fix cmyk->rgb.
 
@@ -874,7 +874,7 @@
 
 	* font.c: Tidy up
 
-2002-05-29  Jan-Ake Larsson  <jalar@imf.au.dk>
+2002-05-29  Jan-Åke Larsson  <jalar@imf.au.dk>
 
 	* dvipng.h: Tidying up, and new global vars
 
@@ -885,18 +885,18 @@
 	* pages.c: Page choosing, from dvips. Not sufficient for our
 	purposes, but a start
 
-	* dvipng.c, color.c, Makefile, misc.c, set.c: Changed to make
+	* dvipng.c, color.c, MÅkefile, misc.c, set.c: Changed to mÅke
 	pagesize (-T), offset (-O), page choosing (-pp), and output file
 	(-o) work.
 
-2002-05-27  Jan-Ake Larsson  <jalar@imf.au.dk>
+2002-05-27  Jan-Åke Larsson  <jalar@imf.au.dk>
 
 	* pk.c: Changed comments
 
 	* .cvsignore, special.c, set.c, postamble.c, pk.c, misc.c, io.c,
 	font.c, dvipng.c, color.c, commands.h, dvipng.h: Initial version
 
-	* config.h, Makefile: Initial version, to be replaced by
+	* config.h, MÅkefile: Initial version, to be replaced by
 	autoconf'ism
 	
 	* klibtool.config, klibtool: Included for now. To be
