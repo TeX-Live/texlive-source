@@ -1,3 +1,9 @@
+2026-12-27  Karl Berry  <karl@freefriends.org>
+
+	* tex-file.c (kpathsea_find_file_generic) [_WIN32]: increase
+	tmpbuffer sizes to [PATH_MAX] from [512]. Thanks again to Evan
+	Suma Rosenberg. (tlsecurity 23 Dec 2026 22:06:41)
+
 2026-12-26  Akira Kakuto  <kakuto@jcom.zaq.ne.jp>
 
 	* win32lib.c: Avoid out-of-bounds read of the input buffer

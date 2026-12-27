@@ -1017,7 +1017,7 @@ kpathsea_find_file_generic (kpathsea kpse, const_string const_name,
                             boolean must_exist, boolean all)
 {
 #if defined(_WIN32) && !defined(__MINGW32__)
-  char tmpbuffer1[512], tmpbuffer2[512];
+  char tmpbuffer1[PATH_MAX], tmpbuffer2[PATH_MAX];
 #endif
   string *target, name;
   const_string *ext;
