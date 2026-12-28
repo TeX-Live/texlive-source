@@ -27,6 +27,7 @@ Copyright (C) 2012-2026  # @bump@
 
 ######################################################
 import bdb
+import contextlib
 import difflib
 import itertools
 import json
@@ -56,15 +57,15 @@ default_metadata = {
     "author": "Andrew Mathas",
     "author_email": "andrew.mathas@gmail.com",
     "copyright": "2012-2026",  # @bump@
-    "description": "Automatically update bibtex files",
-    "keywords": "bibtex, mrlookup, MathSciNet, latex",
+    "description": "Update bibtex files: syncing with the AMS and the arXiv, managing merging and duplicates",
+    "keywords": "bibtex, mrlookup, MathSciNet, LaTeX",
     "license": "GNU General Public License, Version 3, 29 June 2007",
     "name": "Andrew Mathas",
     "program": "bibupdate",
-    "release date": "3 November 2026 CET",  # @bump@
+    "release date": "28 December 2026 AEDT",  # @bump@
     "repository": "https://github.com/AndrewMathas/BibUpdate",
     "url": "https://github.com/AndrewMathas/BibUpdate",
-    "version": "2.1.0",  # @bump@
+    "version": "2.2.0",  # @bump@
 }
 
 
@@ -164,6 +165,59 @@ def good_match(one, two):
         difflib.SequenceMatcher(None, one.lower(), two.lower()).ratio()
         > good_match_ratio
     )
+
+
+def titles_match(one, two):
+    """Fuzzy-match titles without discarding mathematical distinctions.
+
+    Explicit formulae must agree when both titles include mathematics. Single
+    letters and numbers must also agree, even if only one title uses TeX math.
+    Formatting braces, spacing and common math font commands are ignored.
+    """
+
+    def unformat(value):
+        value = re.sub(r"\\(?:left|right)\b", "", value)
+        value = re.sub(
+            r"\\(?:mathrm|mathbf|mathit|mathsf|mathtt|mathcal|mathbb|mathfrak|operatorname)\s*",
+            "",
+            value,
+        )
+        return re.sub(r"[{}\s]", "", value)
+
+    def formulae(value):
+        return [
+            unformat(match.group(1) or match.group(2) or match.group(3) or "")
+            for match in re.finditer(
+                r"(?<!\\)\$+(.*?)\$+|\\\((.*?)\\\)|\\\[(.*?)\\\]", value, re.DOTALL
+            )
+        ]
+
+    first, second = formulae(one), formulae(two)
+    if first and second and first != second:
+        return False
+    # A service may return the same mathematics without dollar delimiters.
+    # Require the marked expression to survive intact in that plain title.
+    if bool(first) != bool(second):
+        marked, other = (first, two) if first else (second, one)
+        other = unformat(re.sub(r"\\[()\[\]]|\$", "", other))
+        if any(expression not in other for expression in marked):
+            return False
+
+    def plain(value):
+        value = re.sub(r"\\[()\[\]]", "", value)
+        value = re.sub(
+            r"\\(?:mathrm|mathbf|mathit|mathsf|mathtt|mathcal|mathbb|mathfrak|operatorname)\s*",
+            "",
+            value,
+        )
+        return " ".join(remove_tex.sub("", value).split())
+
+    first, second = plain(one), plain(two)
+    # A small edit distance can still change the entire mathematical subject.
+    identifiers = lambda value: re.findall(r"\b[a-zA-Z]\b|\d+", value.casefold())
+    if identifiers(first) != identifiers(second):
+        return False
+    return good_match(first, second)
 
 
 lookup_log = threading.local()
@@ -353,9 +407,6 @@ def arxiv_search(title):
 
 ##########################################################
 
-# define a regular expression for extracting papers from BibTeX file
-bibtex_entry = re.compile(r"(@\s*[A-Za-z]*\s*{[^@]*})\s*", re.DOTALL)
-
 # regular expression for cleaning TeX from title etc
 remove_tex = re.compile(r'[{}\'"_$]+')
 remove_mathematics = re.compile(r"\$[^\$]+\$")  # assume no nesting
@@ -380,7 +431,10 @@ bibtex_pub_types = [
     "unpublished",
 ]
 
-# need to massage some of the font specifications returned by mrlookup to "standard" latex fonts.
+# BibTeX types that we type to update
+update_types = ["book", "article", "inproceedings", "incollection"]
+
+# need to massage some of the font specifications returned by mrlookup to "standard" [LaTeX] fonts.
 fonts_to_replace = {"Bbb": "mathbb", "scr": "mathcal", "germ": "mathfrak"}
 # a regular expression to replace expressions like \scr C and \scr{ Cat} in one hit
 font_replacer = re.compile(
@@ -392,7 +446,7 @@ font_replacer = re.compile(
 def replace_fonts(string):
     r"""
     Return a new version of `string` with various fonts commands replaced with
-    their more standard LaTeX variants.
+    their more standard [LaTeX] variants.
 
     Currently::
 
@@ -432,101 +486,59 @@ class NonnegativeIntegers(list):
 
 class Bibtex(OrderedDict):
     r"""
-    The bibtex class holds all of the data for a bibtex entry for a manuscript.
-    It is called with a string <bib_string> that contains a bibtex entry and it
-    returns a dictionary with whistles for the bibtex entry together with some
-    methods for updating and printing the entry. As the bibtex file is a flat
-    text file, to extract the data from it we use a collection of regular
-    expressions which pull out the data key by key.
+    A publication's literal fields and original source, read by the shared scanner.
 
-    The class contains mrlookup() and mathscinet() methods that attempt to
-    update the bibtex entry by searching on the corresponding AMS databases for
-    the paper. If successful this overwrites all of the existing bibtex fields,
-    except for the cite key. Any entries not in MathSciNet are retained.
-
-    Most of the hard work is done by a cunning use of regular expressions to
-    extract the data from the bibtex file and from mrlookup and mathscinet.
+    Lookup methods update fields while preserving the citation key and expressions
+    that have not changed. String macros are retained without expansion.
     """
 
-    # A regular expression to extract a bibtex entry from a string. We assume that
-    # the pub_type is a word in [A-Za-z]* and allow the citation key and the
-    # contents of the bibtex entry to be fairly arbitrary and of the form: {cite_key, *}.
-    parse_bibtex_entry = re.compile(
-        r"@(?P<pub_type>[A-Za-z]*)\s*\{\s*(?P<cite_key>\S*)\s*,\s*?(?P<keys_and_vals>.*\})[,\s]*\}",
-        re.MULTILINE | re.DOTALL,
-    )
-
-    # To extract the keys and values we need to remove all spaces around equals
-    # signs because otherwise we are unable to cope with = inside a bibtex field.
-    keys_and_vals = re.compile(r"\s*=\s*")
-
-    # A regular expression to extract pairs of keys and values from a bibtex
-    # string. The syntax here is very lax: we assume that bibtex fields do not
-    # contain the string '={'.  From the AMS the format of a bibtex entry is
-    # much more rigid but we cannot assume that an arbitrary bibtex file will
-    # respect the AMS conventions.  There is a small complication in that we
-    # allow the value of each field to either be enclosed in braces or to be a
-    # single word.
-    bibtex_keys = re.compile(
-        r"([A-Za-z]+)=(?:\{((?:[^=]|=(?!\{))*)\}|(\w+)),?\s*$", re.MULTILINE | re.DOTALL
-    )
-
-    # A regular expression for extracting page numbers: <first page>-*<last page>
-    # or simply <page>.
     page_nums = re.compile("(?P<apage>[0-9]*)-+(?P<zpage>[0-9]*)")
 
     def __init__(self, bib_string):
-        """
-        Given a string <bib_string> that contains a bibtex entry return the corresponding Bibtex class.
-        """
-        super(Bibtex, self).__init__()  # initialise as an OrderedDict
+        """Read an individual entry through the shared source scanner."""
+        super().__init__()
         self.updated = False
+        self.bib_string = bib_string
+        self.cite_key = None
         self.checked_fields = {}
-        entry = self.parse_bibtex_entry.search(bib_string)
-        if entry is None:
-            self.cite_key = None
-            self.bib_string = bib_string
-        else:
-            self.pub_type = entry.group("pub_type").strip().lower()
-            self.cite_key = entry.group("cite_key").strip()
-            keys_and_vals = self.keys_and_vals.sub(
-                "=", entry.group("keys_and_vals")
-            )  # remove spaces around =
-            for key, val, word in self.bibtex_keys.findall(keys_and_vals):
-                if val == "":
-                    val = word  # val matches {value} whereas word matches word
-                else:
-                    val = " ".join(val.split())  # remove any internal space from val
-                lkey = key.lower()  # keys always in lower case
-                if lkey == "title":
-                    self[lkey] = bibup.fix_fonts(
-                        val
-                    )  # only fix fonts in the title, others assumed OK
-                else:
-                    self[lkey] = val
-
-            # guess whether this entry corresponds to a preprint
-            self.is_preprint = (
-                "pages" in self
-                and self["pages"].lower() in ["preprint", "to appear", "in preparation"]
-            ) or not ("pages" in self and "journal" in self)
+        self.checked_pub_type = None
+        if bib_string:
+            entry = next(source_entries(bib_string, for_update=True), None)
+            if entry is not None:
+                self.update(entry)
+                self.__dict__.update(entry.__dict__)
 
     def __str__(self):
-        r"""
-        Return a string for printing the bibtex entry.
-        """
-        if hasattr(self, "pub_type"):
-            return "@%s{%s,\n  %s\n}" % (
-                self.pub_type.upper(),
-                self.cite_key,
-                ",\n  ".join(
-                    "%s = {%s}" % (key, bibup.wrapped(self[key]))
-                    for key in self.keys()
-                    if key not in options.ignored_fields
-                ),
-            )
-        else:
+        """Render changed fields while preserving macros, comments and other text."""
+        if self.cite_key is None:
             return self.bib_string
+        changes = [(self.type_start, self.type_end, self.pub_type.upper())]
+        ignored = set(options.ignored_fields)
+        for name in self.field_sources:
+            if name in ignored:
+                start, end = self.field_ranges[name]
+                changes.append((start, end, ""))
+            elif name in self and self.get(name) != self.original_fields.get(name):
+                start, end = self.value_spans[name]
+                changes.append((start, end, "{" + bibup.wrapped(self[name]) + "}"))
+            elif name in self and getattr(options, "wrap", 0):
+                start, end = self.value_spans[name]
+                changes.append((start, end, "{" + bibup.wrapped(self[name]) + "}"))
+        additions = [
+            name + " = {" + bibup.wrapped(value) + "}"
+            for name, value in self.items()
+            if name not in self.field_sources and name not in ignored
+        ]
+        result = self.bib_string
+        for start, end, replacement in sorted(changes, reverse=True):
+            start, end = start - self.source_start, end - self.source_start
+            result = result[:start] + replacement + result[end:]
+        if additions:
+            retained = next(source_entries(result))
+            extra = append_field_expressions(result, retained, additions)
+            for start, end, replacement in sorted(extra, reverse=True):
+                result = result[:start] + replacement + result[end:]
+        return result
 
     def __getitem__(self, key, default=""):
         """
@@ -590,7 +602,7 @@ class Bibtex(OrderedDict):
     def report_update(self):
         """Report once, after both AMS and optional arXiv updates have finished."""
         if options.check:
-            if self.checked_fields:
+            if self.checked_fields or self.checked_pub_type is not None:
                 bib_print(self.bibliography())
             return
         if self.updated:
@@ -624,10 +636,8 @@ class Bibtex(OrderedDict):
                 "".join("\nMR -->%s." % clean_title(mr["title"]) for mr in matches),
             )
         )
-        if clean_ti != "":
-            matches = [
-                mr for mr in matches if good_match(clean_ti, clean_title(mr["title"]))
-            ]
+        if self["title"].strip():
+            matches = [mr for mr in matches if titles_match(self["title"], mr["title"])]
         bibup.debug("MR number of clean matches=%d" % len(matches))
 
         if len(matches) == 1:
@@ -637,12 +647,16 @@ class Bibtex(OrderedDict):
                 for key in match
                 if key not in options.ignored_fields and self[key] != match[key]
             ]
-            if differences:
+            type_changed = self.pub_type != match.pub_type
+            if differences or type_changed:
                 if options.check:
+                    if type_changed:
+                        self.checked_pub_type = match.pub_type
                     self.checked_fields.update((key, match[key]) for key in differences)
                 else:
                     for key in differences:
                         self[key] = match[key]
+                    self.pub_type = match.pub_type
                     self.updated = True
             else:
                 bibup.debug("No change")
@@ -655,6 +669,15 @@ class Bibtex(OrderedDict):
                 )
             )
 
+    def selected_for_update(self):
+        """Restrict lookups to explicitly requested citation keys, when provided."""
+        keys = getattr(options, "keys", ())
+        return not keys or self.cite_key in keys
+
+    def force_update(self):
+        """Explicit citation keys bypass the normal type and identifier skips."""
+        return options.all or self.cite_key in getattr(options, "keys", ())
+
     def mrlookup(self):
         """
         Use mrlookup to search for a more up-to-date version of this entry. To
@@ -663,9 +686,9 @@ class Bibtex(OrderedDict):
         finding the correct search parameters.
         """
         # only check mrlookup for books, articles, ... for which we don't already have an mrnumber field
-        if not options.all and (
+        if not self.force_update() and (
             "mrnumber" in self
-            or self.pub_type not in ["book", "article", "inproceedings", "incollection"]
+            or self.pub_type not in getattr(options, "update_types", update_types)
         ):
             return
 
@@ -719,7 +742,7 @@ class Bibtex(OrderedDict):
         """
         Use the paper's MR number to check/update the entry, if it exists.
         """
-        if options.all or "mrnumber" in self:
+        if self.force_update() or "mrnumber" in self:
             mrnumber = re.search(r"\d+", self["mrnumber"])
             if mrnumber is None:
                 return  # nothing to search on
@@ -731,9 +754,9 @@ class Bibtex(OrderedDict):
         MRef takes a free-form reference so we give it the whole entry to play with.
         """
         # only check for books or articles for which we don't already have an mrnumber field
-        if not options.all and (
+        if not self.force_update() and (
             "mrnumber" in self
-            or self.pub_type not in ["book", "article", "inproceedings", "incollection"]
+            or self.pub_type not in getattr(options, "update_types", update_types)
         ):
             return
         ref = " ".join("%s" % self[key] for key in self.keys())
@@ -750,7 +773,7 @@ class Bibtex(OrderedDict):
         """
         # we need a title to search on and, unless -a is given, we do not bother
         # looking up entries that already have an eprint field
-        if self["title"] == "" or (not options.all and "eprint" in self):
+        if self["title"] == "" or (not self.force_update() and "eprint" in self):
             return
 
         clean_ti = clean_title(self["title"])
@@ -759,7 +782,7 @@ class Bibtex(OrderedDict):
         matches = [
             aid
             for (aid, ti) in arxiv_search(self["title"])
-            if good_match(clean_ti, clean_title(ti))
+            if titles_match(self["title"], ti)
         ]
         bibup.debug("arXiv number of matches=%d" % len(matches))
 
@@ -778,14 +801,8 @@ class Bibtex(OrderedDict):
 
 
 def parse_entries(papers):
-    """Parse entries and retain their one-based source lines for diagnostics."""
-    line, previous = 1, 0
-    for match in bibtex_entry.finditer(papers):
-        line += papers.count("\n", previous, match.start())
-        previous = match.start()
-        entry = Bibtex(match.group())
-        entry.source_line = line
-        yield entry
+    """Use the same source scanner for updates, checks and duplicate cleanup."""
+    return source_entries(papers, for_update=True)
 
 
 def normalized_text(value):
@@ -844,6 +861,15 @@ def duplicate_groups(entries):
     keys, seen = {}, {}
     parents = list(range(len(entries)))
     reasons = [set() for entry in entries]
+    members = [{index} for index in range(len(entries))]
+    identifiers = [
+        dict(
+            signature
+            for signature in paper_signatures(entry)
+            if signature[0] != "title and authors"
+        )
+        for entry in entries
+    ]
 
     def root(index):
         while parents[index] != index:
@@ -851,17 +877,40 @@ def duplicate_groups(entries):
             index = parents[index]
         return index
 
+    def compatible(first, second, fallback):
+        combined = members[first] | members[second]
+        # An entry with no identifier must not bridge two conflicting records.
+        for kind in ("DOI", "MR number", "arXiv ID"):
+            values = {
+                identifiers[item][kind]
+                for item in combined
+                if kind in identifiers[item]
+            }
+            if len(values) > 1:
+                return False
+        if fallback:
+            return all(
+                titles_match(entries[left]["title"], entries[right]["title"])
+                for left in members[first]
+                for right in members[second]
+            )
+        return True
+
     for index, entry in enumerate(entries):
         keys.setdefault(entry.cite_key, []).append(entry)
         for signature in paper_signatures(entry):
-            if signature in seen:
-                first, second = root(seen[signature]), root(index)
+            for previous in seen.get(signature, []):
+                first, second = root(previous), root(index)
                 if first != second:
+                    if not compatible(
+                        first, second, signature[0] == "title and authors"
+                    ):
+                        continue
                     parents[second] = first
+                    members[first].update(members[second])
                     reasons[first].update(reasons[second])
                 reasons[first].add(signature[0])
-            else:
-                seen[signature] = index
+            seen.setdefault(signature, []).append(index)
 
     groups = {}
     for index, entry in enumerate(entries):
@@ -936,11 +985,43 @@ def source_boundaries(
     )
 
 
-def source_entries(source):
+def field_value(value):
+    """Validate a literal or macro expression without expanding string macros."""
+    position, atoms = 0, []
+    while True:
+        position = tex_skip_space(value, position)
+        if position >= len(value):
+            raise ValueError("missing BibTeX field value")
+        start = position
+        if value[position] in ("{", '"'):
+            closing = "}" if value[position] == "{" else '"'
+            end = list(
+                source_boundaries(
+                    value, position + 1, closing, quotes=False, comments=False
+                )
+            )[-1]
+            atoms.append((value[position + 1 : end], position + 1))
+            position = end + 1
+        else:
+            match = re.match(r'[^\s"#{}(),=]+', value[position:])
+            if match is None:
+                raise ValueError("invalid BibTeX field value: " + value)
+            token = match.group()
+            atoms.append((token, position) if token.isdigit() else (None, None))
+            position += len(token)
+        position = tex_skip_space(value, position)
+        if position == len(value):
+            return atoms[0] if len(atoms) == 1 else (None, None)
+        if value[position] != "#":
+            raise ValueError("expected comma or # after BibTeX field value: " + value)
+        position += 1
+
+
+def source_entries(source, for_update=False):
     """Read literal duplicate metadata and source spans without rewriting fields.
 
-    This small scanner also preserves quoted values, macros, comments, nesting
-    and @ signs that the update-mode regular expressions cannot round-trip.
+    Quoted values, macros, comments, nesting and both entry delimiters are
+    shared by update and duplicate modes. Unchanged expressions stay intact.
     Macro expressions are preserved but not expanded for duplicate matching.
     """
     header = re.compile(r"%[^\n]*|@\s*([A-Za-z]+)\s*([({])")
@@ -977,6 +1058,8 @@ def source_entries(source):
             )
         entry = Bibtex("")
         entry.pub_type, entry.cite_key = kind, key
+        entry.type_start, entry.type_end = match.start(1), match.end(1)
+        entry.bib_string = source[match.start() : end + 1]
         entry.source_start, entry.source_end = match.start(), end + 1
         line += source.count("\n", previous, match.start())
         previous, entry.source_line = match.start(), line
@@ -987,6 +1070,7 @@ def source_entries(source):
         )
         entry.key_end = entry.key_start + len(key)
         entry.field_spans, entry.field_sources = {}, {}
+        entry.field_ranges, entry.value_spans = {}, {}
         entry.append_at = content_ends[-1]
         start = key_end + 1
         for boundary, value_end in zip(boundaries[1:], content_ends[1:]):
@@ -995,29 +1079,32 @@ def source_entries(source):
                 source[start:value_end],
                 re.DOTALL,
             )
+            if field is None and re.sub(r"%[^\n]*", "", source[start:boundary]).strip():
+                raise ValueError(
+                    "invalid BibTeX field near line %d"
+                    % (source.count("\n", 0, start) + 1)
+                )
             if field:
                 name, value = field.group(1).lower(), field.group(2)
                 entry.field_sources[name] = source[start + field.start(1) : value_end]
                 offset = start + field.start(2)
-                literal = None
-                if value.startswith("{"):
-                    if (
-                        list(
-                            source_boundaries(
-                                value, 1, "}", quotes=False, comments=False
-                            )
-                        )[-1]
-                        == len(value) - 1
-                    ):
-                        literal, offset = value[1:-1], offset + 1
-                elif re.fullmatch(r'"(?:\\.|[^"\\])*"', value, re.DOTALL):
-                    literal, offset = value[1:-1], offset + 1
-                elif re.fullmatch(r"\d+", value):
-                    literal = value
+                entry.value_spans[name] = (offset, value_end)
+                entry.field_ranges[name] = (start, boundary + (boundary != end))
+                literal, inner = field_value(value)
+                if inner is not None:
+                    offset += inner
                 if literal is not None:
                     entry[name] = literal
                     entry.field_spans[name] = (offset, offset + len(literal))
             start = boundary + 1
+        entry.original_fields = dict(entry)
+        if for_update and "title" in entry:
+            entry["title"] = bibup.fix_fonts(entry["title"])
+        entry.is_preprint = entry["pages"].lower() in (
+            "preprint",
+            "to appear",
+            "in preparation",
+        ) or not ("pages" in entry and "journal" in entry)
         yield entry
 
 
@@ -1046,12 +1133,37 @@ def entry_location(entry):
     return location
 
 
+def warn_unrecognised_pub_type(entry):
+    """Report unknown publication types without treating directives as papers."""
+    if (
+        entry.cite_key is not None
+        and not entry.has_valid_pub_type()
+        and entry.pub_type not in ("comment", "string", "preamble")
+    ):
+        bibup.warning(
+            wrap_report(
+                "! Unrecognised publication type '@%s' for '%s' (%s)."
+                % (entry.pub_type, entry.cite_key, entry_location(entry))
+            )
+        )
+
+
 def merge_sources(filenames, first_file):
     """Validate each input separately and combine source spans in file order."""
     source, entries = "", []
     for index, filename in enumerate(filenames):
         try:
-            stream = first_file if index == 0 else open(filename, "r", newline="")
+            stream = (
+                first_file
+                if index == 0
+                else open(
+                    filename,
+                    "r",
+                    encoding="utf-8",
+                    errors="surrogateescape",
+                    newline="",
+                )
+            )
             with stream:
                 if index == 0 and hasattr(stream, "reconfigure"):
                     stream.reconfigure(newline="")
@@ -1070,35 +1182,89 @@ def merge_sources(filenames, first_file):
                 "key_start",
                 "key_end",
                 "append_at",
+                "type_start",
+                "type_end",
             ):
                 setattr(entry, name, getattr(entry, name) + offset)
-            entry.field_spans = {
-                name: (start + offset, end + offset)
-                for name, (start, end) in entry.field_spans.items()
-            }
+            for spans in (entry.field_spans, entry.value_spans, entry.field_ranges):
+                spans.update(
+                    (name, (start + offset, end + offset))
+                    for name, (start, end) in list(spans.items())
+                )
         entries.extend(following)
         source += contents
     return source, entries
 
 
-def validate_merge_output(filenames, output):
-    """Prevent the output's backup from overwriting an input bibliography."""
-    inputs = {os.path.realpath(filename) for filename in filenames}
+def paths_overlap(first, second):
+    """Compare destinations consistently, including symlinks and hard links."""
+    return os.path.realpath(first) == os.path.realpath(second) or (
+        os.path.exists(first)
+        and os.path.exists(second)
+        and os.path.samefile(first, second)
+    )
 
-    def is_input(path):
-        return os.path.realpath(path) in inputs or (
-            os.path.exists(path)
-            and any(os.path.samefile(path, filename) for filename in filenames)
-        )
 
-    if is_input(output + ".bak"):
-        raise ValueError(
-            "output backup overlaps an input bibliography: %s.bak" % output
-        )
-    if is_input(output) and not options.overwrite and options.outputfile is None:
+def publication_paths(filename, backup_at_target=True):
+    """Return the exact paths the publisher will replace, not guessed aliases."""
+    target = os.path.realpath(filename)
+    backup = (target if backup_at_target else os.path.abspath(filename)) + ".bak"
+    return target, backup
+
+
+def validate_output_paths(filenames, output, default_merge=False):
+    """Protect every input from an implicit bibliography backup."""
+    target, backup = publication_paths(output)
+    if any(paths_overlap(backup, filename) for filename in filenames):
+        raise ValueError("output backup overlaps an input bibliography: %s" % backup)
+    if default_merge and any(paths_overlap(target, name) for name in filenames):
         raise ValueError(
             "default merge output is an input; choose --output or --overwrite"
         )
+    return target, backup
+
+
+def validate_merge_output(filenames, output):
+    """Retained interface for merge callers, using the common path checks."""
+    return validate_output_paths(
+        filenames,
+        output,
+        default_merge=not options.overwrite and options.outputfile is None,
+    )
+
+
+def validate_run_paths(filenames, output, texfiles, log=None, default_merge=False):
+    """Validate all destinations before opening a log or preparing any changes."""
+    target, backup = validate_output_paths(filenames, output, default_merge)
+    protected = list(filenames) + [target, backup]
+    tex_paths = []
+    for filename in texfiles:
+        path, tex_backup = publication_paths(filename, backup_at_target=False)
+        if any(paths_overlap(path, other) for other, unused in tex_paths):
+            continue
+        if any(
+            paths_overlap(candidate, reserved)
+            for candidate in (path, tex_backup)
+            for reserved in protected
+        ):
+            raise ValueError(
+                "TeX input or backup overlaps a bibliography file: %s" % filename
+            )
+        if any(
+            paths_overlap(tex_backup, other)
+            or paths_overlap(path, other_backup)
+            or paths_overlap(tex_backup, other_backup)
+            for other, other_backup in tex_paths
+        ):
+            raise ValueError(
+                "TeX backup overlaps another input or backup: %s" % filename
+            )
+        tex_paths.append((path, tex_backup))
+    if log is not None and any(
+        paths_overlap(log, candidate)
+        for candidate in protected + [path for pair in tex_paths for path in pair]
+    ):
+        raise ValueError("log file overlaps an input, output or backup: %s" % log)
 
 
 def merge_missing_fields(source, retained, later):
@@ -1115,6 +1281,14 @@ def merge_missing_fields(source, retained, later):
     if not fields:
         return [], []
 
+    changes = append_field_expressions(
+        source, retained, [retained.field_sources[name] for name in fields]
+    )
+    return changes, fields
+
+
+def append_field_expressions(source, retained, expressions):
+    """Insert fields without disturbing trailing comments or closing delimiters."""
     closing = retained.source_end - 1
     line_start = source.rfind("\n", retained.source_start, closing) + 1
     insertion = line_start if not source[line_start:closing].strip() else closing
@@ -1131,11 +1305,11 @@ def merge_missing_fields(source, retained, later):
             changes.append((retained.append_at, retained.append_at, ","))
     addition = (
         prefix
-        + newline.join(indent + retained.field_sources[name] + "," for name in fields)
+        + newline.join(indent + expression + "," for expression in expressions)
         + newline
     )
     changes.append((insertion, insertion, addition))
-    return changes, fields
+    return changes
 
 
 def cleanup_duplicates(source, entries, papers=False, keys=False):
@@ -1238,12 +1412,38 @@ def cleanup_duplicates(source, entries, papers=False, keys=False):
 
 
 def tex_file_arguments(arguments, parser):
-    """Keep .bib positionals out of argparse's variable-length -t lists."""
+    """Expand -u, -k and -t lists without consuming .bib positionals."""
     result, index = [], 0
     while index < len(arguments):
         argument = arguments[index]
         index += 1
         flag, separator, attached = argument.partition("=")
+        if flag in ("-u", "--update"):
+            types = [attached] if separator else []
+            while (
+                index < len(arguments) and arguments[index].lower() in bibtex_pub_types
+            ):
+                types.append(arguments[index])
+                index += 1
+            if not types:
+                parser.error(
+                    "-u/--update requires at least one recognised publication type"
+                )
+            result.extend("--update=" + kind for kind in types)
+            continue
+        if flag in ("-k", "--keys"):
+            keys = [attached] if separator and attached else []
+            while (
+                index < len(arguments)
+                and not arguments[index].startswith("-")
+                and not arguments[index].lower().endswith(".bib")
+            ):
+                keys.append(arguments[index])
+                index += 1
+            if not keys:
+                parser.error("-k/--keys requires at least one citation key")
+            result.extend("--keys=" + key for key in keys)
+            continue
         if flag not in ("-t", "--texfile"):
             result.append(argument)
             if argument == "--":
@@ -1415,21 +1615,13 @@ def remap_tex_citations(source, aliases, ambiguous):
 
 def prepare_tex_updates(filenames, aliases, ambiguous, bibfile, outfile, bibfiles=()):
     """Read every TeX input before writing anything; reject overlapping paths."""
-    plans, messages, seen = [], [], set()
-    protected = {
-        os.path.realpath(path)
-        for path in (bibfile, outfile, outfile + ".bak", *bibfiles)
-    }
+    validate_run_paths([bibfile, *bibfiles], outfile, filenames)
+    plans, messages, seen = [], [], []
     for filename in filenames:
-        path = os.path.realpath(filename)
-        if path in seen:
+        path, backup = publication_paths(filename, backup_at_target=False)
+        if any(paths_overlap(path, other) for other in seen):
             continue
-        seen.add(path)
-        backup = os.path.abspath(filename + ".bak")
-        if path in protected or os.path.realpath(backup) in protected:
-            raise ValueError(
-                "TeX input or backup overlaps a bibliography file: %s" % filename
-            )
+        seen.append(path)
         with open(path, "rb") as stream:
             original = stream.read()
             mode = os.fstat(stream.fileno()).st_mode
@@ -1454,9 +1646,6 @@ def prepare_tex_updates(filenames, aliases, ambiguous, bibfile, outfile, bibfile
             messages.append(
                 "Updated citations in %s (%d replacements)." % (filename, count)
             )
-    for plan in plans:
-        if os.path.realpath(plan["backup"]) in seen:
-            raise ValueError("TeX backup overlaps another input: %s" % plan["backup"])
     return plans, messages
 
 
@@ -1468,45 +1657,113 @@ def stage_file(path, contents, mode):
     try:
         with os.fdopen(descriptor, "wb") as stream:
             stream.write(contents)
-            os.fchmod(stream.fileno(), mode & 0o777)
+            fchmod = getattr(os, "fchmod", None)
+            if fchmod is not None:
+                fchmod(stream.fileno(), mode & 0o777)
+            else:
+                os.chmod(temporary, mode & 0o777)
+            stream.flush()
+            os.fsync(stream.fileno())
         return temporary
     except BaseException:
         os.unlink(temporary)
         raise
 
 
-def write_cleanup(bibliography, plans):
-    """Prepare TeX replacements and backups before writing the bibliography."""
-    staged = []
+def file_snapshot(path):
+    """Capture bytes and permissions, or the link itself, for rollback."""
+    if os.path.islink(path):
+        return ("link", os.readlink(path), 0)
+    if not os.path.exists(path):
+        return None
+    with open(path, "rb") as stream:
+        return ("file", stream.read(), os.fstat(stream.fileno()).st_mode & 0o777)
+
+
+def publish_files(replacements):
+    """Stage all outputs and restore every published file if any step fails."""
+    staged, published = [], []
     try:
-        for plan in plans:
-            with open(plan["path"], "rb") as stream:
-                if stream.read() != plan["original"]:
-                    raise ValueError(
-                        "TeX file changed during cleanup: %s" % plan["path"]
+        for path, contents, mode in replacements:
+            if any(paths_overlap(path, item[0]) for item in staged):
+                raise ValueError("overlapping publication destinations: %s" % path)
+            previous = file_snapshot(path)
+            fresh = stage_file(path, contents, mode)
+            staged.append([path, fresh, None, previous])
+            if previous is not None:
+                if previous[0] == "link":
+                    descriptor, undo = tempfile.mkstemp(
+                        prefix=".bibupdate-", dir=os.path.dirname(path)
                     )
-            for target, contents in (
-                (plan["path"], plan["updated"]),
-                (plan["backup"], plan["original"]),
-            ):
-                staged.append((stage_file(target, contents, plan["mode"]), target))
-        for temporary, target in staged[1::2]:
-            os.replace(temporary, target)
-        with open_output() as output:
-            output.write(bibliography)
-        for temporary, target in staged[::2]:
-            os.replace(temporary, target)
+                    os.close(descriptor)
+                    os.unlink(undo)
+                    os.symlink(previous[1], undo)
+                else:
+                    undo = stage_file(path, previous[1], previous[2])
+                staged[-1][2] = undo
+        # Detect edits made while preparing the transaction before publishing.
+        for path, fresh, undo, previous in staged:
+            if file_snapshot(path) != previous:
+                raise ValueError("file changed during preparation: %s" % path)
+        try:
+            for item in staged:
+                os.replace(item[1], item[0])
+                published.append(item)
+        except BaseException as error:
+            recovery = []
+            for item in reversed(published):
+                path, fresh, undo, previous = item
+                try:
+                    if previous is None:
+                        os.unlink(path)
+                    else:
+                        os.replace(undo, path)
+                except OSError as rollback_error:
+                    recovery.append(
+                        "%s: %s (recovery copy: %s)" % (path, rollback_error, undo)
+                    )
+                    item[2] = None  # Keep the recovery copy for manual restoration.
+            if recovery:
+                raise OSError(
+                    "publication failed and rollback was incomplete: "
+                    + "; ".join(recovery)
+                ) from error
+            raise
     finally:
-        for temporary, target in staged:
-            if os.path.exists(temporary):
-                os.unlink(temporary)
+        for path, fresh, undo, previous in staged:
+            for temporary in (fresh, undo):
+                if temporary is not None and os.path.lexists(temporary):
+                    os.unlink(temporary)
+
+
+def bibliography_replacements(contents):
+    """Build bibliography and backup destinations through the shared resolver."""
+    target, backup = publication_paths(output_filename())
+    previous = file_snapshot(target)
+    mode = previous[2] if previous is not None else 0o600
+    backups = [(backup, previous[1], mode)] if previous and previous[1] else []
+    return backups, [(target, contents, mode)]
+
+
+def write_cleanup(bibliography, plans):
+    """Publish bibliography, TeX files and their backups as one transaction."""
+    backups, outputs = bibliography_replacements(
+        bibliography.encode("utf-8", "surrogateescape")
+    )
+    for plan in plans:
+        with open(plan["path"], "rb") as stream:
+            if stream.read() != plan["original"]:
+                raise ValueError("TeX file changed during cleanup: %s" % plan["path"])
+        backups.append((plan["backup"], plan["original"], plan["mode"]))
+        outputs.append((plan["path"], plan["updated"], plan["mode"]))
+    publish_files(backups + outputs)
 
 
 def lookup_entry(entry):
     """Run one AMS lookup, buffering its messages for ordered output."""
     lookup_log.messages = []
     try:
-        if entry.has_valid_pub_type():
+        if entry.has_valid_pub_type() and entry.selected_for_update():
             getattr(entry, options.lookup)()
         return entry, lookup_log.messages
     finally:
@@ -1552,12 +1809,8 @@ def positive_integer(value):
     return number
 
 
-def process_options():
-    r"""
-    Set up and then parse the options to bibupdate using argparse.
-    """
-    global options, bibup
-
+def build_parser():
+    """Define command-line options once for parsing and generated documentation."""
     parser = argparse.ArgumentParser(
         description="Update and validate BibTeX files",
         add_help=False,
@@ -1614,7 +1867,28 @@ def process_options():
         "--arxiv",
         action="store_true",
         default=False,
-        help="also add arXiv eprint fields to entries",
+        help="add arXiv eprint fields to entries",
+    )
+
+    updating.add_argument(
+        "-u",
+        "--update",
+        action="append",
+        default=[],
+        dest="update",
+        metavar="TYPE",
+        type=str.lower,
+        choices=bibtex_pub_types,
+        help="add to list of publication types to update",
+    )
+
+    updating.add_argument(
+        "-k",
+        "--keys",
+        action="append",
+        default=[],
+        metavar="KEY",
+        help="force updates for the specified list of citation keys",
     )
 
     updating.add_argument(
@@ -1631,19 +1905,19 @@ def process_options():
         type=positive_integer,
         default=1,
         metavar="N",
-        help="number of concurrent AMS lookups (default: 1; try 2)",
+        help="number of simultaneous AMS lookups (default: 1; try 2)",
     )
 
-    listing = parser.add_argument_group("Duplicate listing")
-    cleanup = parser.add_argument_group("Duplicate cleanup")
+    listing = parser.add_argument_group("Duplicate BibTeX entries")
+    cleanup = parser.add_argument_group("Cleaning up duplicate entries")
     for group, flag, help_text in [
         (
             listing,
             "--list-duplicates",
-            "list duplicate papers and keys without writing a file",
+            "list duplicate papers and citation keys without changing file",
         ),
-        (listing, "--list-papers", "list duplicate papers only"),
-        (listing, "--list-keys", "list repeated citation keys only"),
+        (listing, "--list-papers", "list duplicate papers"),
+        (listing, "--list-keys", "list repeated citation keys"),
         (
             cleanup,
             "--deduplicate",
@@ -1652,7 +1926,7 @@ def process_options():
         (
             cleanup,
             "--remove-duplicate-papers",
-            "remove duplicate papers, keeping the first",
+            "remove duplicate papers, keeping the first entry",
         ),
         (
             cleanup,
@@ -1666,17 +1940,17 @@ def process_options():
         "--merge",
         action="store_true",
         default=False,
-        help="merge two or more .bib files and clean up duplicates",
+        help="merge two or more .bib files, removing duplicates",
     )
     cleanup.add_argument(
         "-t",
         "--texfile",
         dest="texfiles",
-        nargs="+",
         action="extend",
+        nargs="+",
         default=[],
         metavar="FILE.tex",
-        help="update citations in listed TeX files during cleanup (with .bak backups)",
+        help="update citations in the listed TeX files during cleanup (creataing backups)",
     )
 
     output = parser.add_argument_group("Output and formatting")
@@ -1684,14 +1958,14 @@ def process_options():
         "--output",
         dest="named_output",
         metavar="FILE.bib",
-        help="write the bibliography to this file (also usable with --merge)",
+        help="name of the updated bibliography file (usable with --merge)",
     )
     output.add_argument(
         "-o",
         "--overwrite",
         action="store_true",
         default=False,
-        help="overwrite existing bibtex file",
+        help="overwrite the existing bibtex file",
     )
 
     output.add_argument(
@@ -1701,12 +1975,11 @@ def process_options():
         default=None,
         metavar="FIELDS",
         action="append",
-        help="space-separated list of bibtex fields to omit (default: %s)"
+        help="space-separated list of BibTeX fields to omit (default: %s)"
         % " ".join(DEFAULT_IGNORED_FIELDS),
     )
 
     output.add_argument(
-        "-k",
         "--keep-fonts",
         action="store_true",
         default=False,
@@ -1721,42 +1994,39 @@ def process_options():
         action="store",
         choices=NonnegativeIntegers(),
         metavar="LEN",
-        help="wrap bibtex fields to specified width",
+        help="wrap BibTeX fields to specified width",
     )
 
-    reports = parser.add_argument_group("Reports and logging")
-    reports.add_argument(
+    help_options = parser.add_argument_group("Help and logging")
+
+    help_options.add_argument(
+        "-h",
+        "--help",
+        action="help",
+        help="show command-line options and exit",
+    )
+    help_options.add_argument(
+        "-hh",
+        "-H",
+        "--Help",
+        action="store_true",
+        default=False,
+        help="print expanded help",
+    )
+    help_options.add_argument(
+        "-l",
+        "--log",
+        default=sys.stdout,
+        help="log messages to specified file (defaults to stdout)",
+    )
+    help_options.add_argument(
         "-q",
         "--quiet",
         dest="quieter",
         action="count",
         default=2,
-        help="print brief updates and missed lookups; repeat for errors only",
+        help="print brief updates and failed lookups; repeat for errors only",
     )
-
-    reports.add_argument(
-        "-l",
-        "--log",
-        default=sys.stdout,
-        type=argparse.FileType("w"),
-        help="log messages to specified file (defaults to stdout)",
-    )
-
-    help_options = parser.add_argument_group("Help and version")
-    help_options.add_argument(
-        "-h",
-        "--help",
-        action="help",
-        help="show grouped options and exit",
-    )
-    help_options.add_argument(
-        "-H",
-        "--Help",
-        action="store_true",
-        default=False,
-        help="print full program description",
-    )
-
     help_options.add_argument(
         "-v",
         "--version",
@@ -1770,9 +2040,132 @@ def process_options():
         "--debugging", action="count", default=0, help=argparse.SUPPRESS
     )
 
-    # parse the options
+    return parser
+
+
+def option_groups(parser):
+    """Yield visible optional actions in their argparse groups."""
+    for group in parser._action_groups:
+        actions = [
+            action
+            for action in group._group_actions
+            if action.option_strings and action.help != argparse.SUPPRESS
+        ]
+        if actions:
+            yield group.title, actions
+
+
+def option_label(action):
+    """Use the parser's aliases and argument names in documentation headings."""
+    label = ", ".join(action.option_strings)
+    if action.nargs != 0:
+        name = argparse.HelpFormatter("bibupdate")._format_args(
+            action, action.dest.upper()
+        )
+        label += " " + name
+        if action.dest in ("update", "keys") and action.nargs is None:
+            label += " [" + name + " ...]"
+    return label
+
+
+def option_summary(parser):
+    """Generate the grouped option overview from argparse's help descriptions."""
+    sections = []
+    formatter = parser._get_formatter()
+    for title, actions in option_groups(parser):
+        lines = ["### " + title, ""]
+        for action in actions:
+            label = option_label(action)
+            description = (
+                formatter._expand_help(action)
+                if action.help
+                else "No description provided."
+            )
+            if len(label) > 23:
+                lines.extend(["    " + label, " " * 28 + description])
+            else:
+                lines.append("    %-23s %s" % (label, description))
+        sections.append("\n".join(lines))
+    return "\n\n".join(sections)
+
+
+def long_help(document=None, parser=None):
+    """Combine authored explanations with automatic help for undocumented options.
+
+    Adding an argparse option is sufficient to document it. A manually written
+    fourth-level option heading overrides its brief automatic description.
+    This composes text in memory; it never rewrites the Python source.
+    """
+    document = __doc__ if document is None else document
+    parser = build_parser() if parser is None else parser
+    document = re.sub(
+        r"(?s)(## Options by task:\n).*?(?=\nAs described below,)",
+        lambda match: match.group(1) + "\n" + option_summary(parser) + "\n",
+        document,
+        count=1,
+    )
+    # Only detailed option headings count; a mention in the summary or another
+    # option's explanation must not hide an undocumented option.
+    headings = "\n".join(re.findall(r"(?m)^#### .+$", document))
+    documented = set(re.findall(r"(?<![\w-])--?[A-Za-z][A-Za-z0-9-]*", headings))
+    formatter = parser._get_formatter()
+    for title, actions in option_groups(parser):
+        additions = []
+        for action in actions:
+            if not documented.intersection(action.option_strings):
+                additions.append(
+                    "#### `"
+                    + option_label(action)
+                    + "`\n\n"
+                    + (
+                        formatter._expand_help(action)
+                        if action.help
+                        else "No description provided."
+                    )
+                )
+        if not additions:
+            continue
+        before, separator, details = document.partition("## Options and defaults\n")
+        if not separator:
+            position = document.find("\n## Licence")
+            if position < 0:
+                position = len(document)
+            document = (
+                document[:position].rstrip()
+                + "\n\n## Options and defaults\n\n"
+                + document[position:].lstrip()
+            )
+            before, separator, details = document.partition("## Options and defaults\n")
+        group = re.search(r"(?m)^### " + re.escape(title) + r"\s*$", details)
+        if group:
+            following = re.search(r"(?m)^#{1,3} ", details[group.end() :])
+            position = group.end() + following.start() if following else len(details)
+            addition = "\n\n".join(additions)
+        else:
+            following = re.search(r"(?m)^## ", details)
+            position = following.start() if following else len(details)
+            addition = "### " + title + "\n\n" + "\n\n".join(additions)
+        details = (
+            details[:position].rstrip()
+            + "\n\n"
+            + addition
+            + "\n\n"
+            + details[position:].lstrip()
+        )
+        document = before + separator + details
+    return document
+
+
+def process_options():
+    """Parse command-line arguments and configure this run."""
+    global options, bibup
+    parser = build_parser()
     options = parser.parse_intermixed_args(tex_file_arguments(sys.argv[1:], parser))
     options.prog = parser.prog
+    log_path = (
+        options.log if isinstance(options.log, str) and options.log != "-" else None
+    )
+    options.log = sys.stdout
     options.cleanup_papers = (
         options.merge or options.deduplicate or options.remove_duplicate_papers
     )
@@ -1789,6 +2182,14 @@ def process_options():
             "cleanup options cannot be combined with listing options or --check"
         )
 
+    if options.keys and (
+        options.listing or options.cleanup_papers or options.cleanup_keys
+    ):
+        parser.error(
+            "-k/--keys cannot be combined with duplicate listing or cleanup options"
+        )
+    options.keys = frozenset(options.keys)
+
     if options.texfiles and not (options.cleanup_papers or options.cleanup_keys):
         parser.error(
             "-t/--texfile requires --merge, --deduplicate, "
@@ -1799,7 +2200,7 @@ def process_options():
 
     if options.Help:
         # Keep Markdown link definitions for documentation builds, not terminal help.
-        help_text = re.sub(r"(?:\n\[[^\]\n]+\]:[^\n]*)+\s*$", "", __doc__)
+        help_text = re.sub(r"(?:\n\[[^\]\n]+\]:[^\n]*)+\s*$", "", long_help())
         bib_print(help_text.rstrip())
         sys.exit()
     if options.merge:
@@ -1807,8 +2208,10 @@ def process_options():
             parser.error("--merge requires at least two .bib input files")
         if any(not filename.lower().endswith(".bib") for filename in options.files):
             parser.error("--merge accepts only .bib input files")
-        if len({os.path.realpath(path) for path in options.files}) != len(
-            options.files
+        if any(
+            paths_overlap(first, second)
+            for index, first in enumerate(options.files)
+            for second in options.files[index + 1 :]
         ):
             parser.error("--merge input files must be distinct")
         options.inputfiles = options.files
@@ -1825,10 +2228,37 @@ def process_options():
     if options.named_output is not None and options.overwrite:
         parser.error("--output cannot be combined with --overwrite")
     if not options.inputfiles:
-        bib_error("no bibtex file specified")
+        parser.error("no bibtex file specified")
     try:
-        options.bibtexfile = argparse.FileType("r")(options.inputfiles[0])
-    except argparse.ArgumentTypeError as error:
+        validate_run_paths(
+            options.inputfiles,
+            output_filename(),
+            options.texfiles,
+            log_path,
+            default_merge=options.merge
+            and not options.overwrite
+            and options.outputfile is None,
+        )
+        # Validate inputs before opening a log, so failed arguments never truncate it.
+        for filename in options.inputfiles:
+            with open(
+                filename, "r", encoding="utf-8", errors="surrogateescape", newline=""
+            ):
+                pass
+        options.bibtexfile = open(
+            options.inputfiles[0],
+            "r",
+            encoding="utf-8",
+            errors="surrogateescape",
+            newline="",
+        )
+        if log_path is not None:
+            options.log = open(
+                log_path, "w", encoding="utf-8", errors="surrogateescape"
+            )
+    except (ValueError, OSError) as error:
+        if hasattr(options, "bibtexfile"):
+            options.bibtexfile.close()
         parser.error(str(error))
 
     if options.ignored_fields is None:
@@ -1874,29 +2304,40 @@ def process_options():
 
 def output_filename():
     """Return the selected bibliography output path."""
+    if options.outputfile is not None and not options.overwrite:
+        return options.outputfile
+    input_name = (
+        options.inputfiles[0]
+        if getattr(options, "inputfiles", None)
+        else options.bibtexfile.name
+    )
     if options.overwrite:
-        newfile = options.bibtexfile.name
-    elif options.outputfile is not None:
-        newfile = options.outputfile
-    else:
-        directory, base = os.path.split(options.bibtexfile.name)
-        prefix = "merged_" if options.merge else "updated_"
-        newfile = os.path.join(directory, prefix + base)
-    return newfile
+        return input_name
+    directory, base = os.path.split(input_name)
+    prefix = "merged_" if options.merge else "updated_"
+    return os.path.join(directory, prefix + base)
 
 
+@contextlib.contextmanager
 def open_output():
-    """Open the selected bibliography output after backing up an existing file."""
-    newfile = output_filename()
-    if os.path.isfile(newfile) and os.path.getsize(newfile) > 0:
-        try:
-            shutil.copyfile(newfile, newfile + ".bak")
-        except IOError:
-            bib_error("unable to create backup file for %s" % newfile)
+    """Stage a complete bibliography before the shared transactional publisher."""
+    target, unused = publication_paths(output_filename())
+    descriptor, temporary = tempfile.mkstemp(
+        prefix=".bibupdate-", dir=os.path.dirname(target)
+    )
     try:
-        return open(newfile, "w", newline="")
-    except IOError:
-        bib_error("unable to open new bibtex file %s" % newfile)
+        with os.fdopen(
+            descriptor, "w", encoding="utf-8", errors="surrogateescape", newline=""
+        ) as output:
+            yield output
+            output.flush()
+            os.fsync(output.fileno())
+        with open(temporary, "rb") as stream:
+            backups, outputs = bibliography_replacements(stream.read())
+        publish_files(backups + outputs)
+    finally:
+        if os.path.exists(temporary):
+            os.unlink(temporary)
 
 
 def main():
@@ -1922,12 +2363,13 @@ def main():
 
     if "@" not in papers or (options.merge and not entries):
         bib_error("no bibtex entries found in %s" % ", ".join(options.inputfiles))
-    first_entry = papers.index("@")
 
     if options.listing or options.cleanup_papers or options.cleanup_keys:
         try:
             if entries is None:
                 entries = list(source_entries(papers))
+            for entry in entries:
+                warn_unrecognised_pub_type(entry)
             if options.listing:
                 for warning in duplicate_warnings(
                     entries,
@@ -1963,32 +2405,46 @@ def main():
             bib_error(str(error))
         return
 
-    entries = parse_entries(papers)
+    options.update_types = set(update_types) | set(options.update)
+    try:
+        entries = list(parse_entries(papers))
+    except ValueError as error:
+        bib_error(str(error))
+    if options.keys:
+        entries = list(entries)
+        found = {entry.cite_key for entry in entries}
+        for key in sorted(options.keys - found):
+            bibup.warning(wrap_report("! Citation key '%s' not found; skipped." % key))
     if options.check:
         entries = list(entries)
         for warning in duplicate_warnings(entries):
             bibup.warning(warning)
 
-    # if we are checking for errors then we check EVERYTHING but, in this case,
-    # we don't need to create a new bibtex file
-    if not options.check:
-        newbibfile = open_output()
-        newbibfile.write(papers[:first_entry])
-
-    # Only AMS lookups run in workers. arXiv stays on this thread so its
-    # requests remain sequential and respect the shared delay between calls.
-    for bt in lookup_entries(entries):
-        if bt.has_valid_pub_type():
-            if options.arxiv:
-                bt.arxiv()
-            bt.report_update()
-
-        # now write the new (hopefully) improved entry
+    # Keep the destination intact until every lookup and write has succeeded.
+    with contextlib.ExitStack() as outputs:
         if not options.check:
-            newbibfile.write("%s\n\n" % bt)
+            newbibfile = outputs.enter_context(open_output())
+        position = 0
 
-    if not options.check:
-        newbibfile.close()
+        # Only AMS lookups run in workers; arXiv requests remain sequential.
+        for bt in lookup_entries(entries):
+            if not options.check:
+                newbibfile.write(papers[position : bt.source_start])
+                position = bt.source_end
+            if not bt.selected_for_update():
+                if not options.check:
+                    # Keep unselected fields and formatting out of the update path.
+                    newbibfile.write(bt.bib_string)
+                continue
+            warn_unrecognised_pub_type(bt)
+            if bt.has_valid_pub_type():
+                if options.arxiv:
+                    bt.arxiv()
+                bt.report_update()
+            if not options.check:
+                newbibfile.write(str(bt))
+        if not options.check:
+            newbibfile.write(papers[position:])
 
 
 # The following __doc__ string is used both to print the documentation and by
@@ -1998,12 +2454,13 @@ __doc__ = r"""# bibupdate
 
 {0.description}
 
-Usage:
+## Usage:
 
-    bibupdate [-h|-H] [-a] [-x] [-c] [-k] [-i FIELDS] [-l LOG]
+    bibupdate [-h|-hh|-H] [-a] [-x] [-c] [-i FIELDS] [-l LOG]
               [-m | -M | -n] [-o] [-q] [--threads N] [-w LEN]
               [--deduplicate] [--remove-duplicate-papers] [--rename-duplicate-keys]
               [--list-duplicates] [--list-papers] [--list-keys]
+              [-u TYPE [TYPE ...]] [-k KEY [KEY ...]]
               [-t FILE.tex [FILE.tex ...]]
               [--output FILE.bib] bibtexfile [outputfile]
     bibupdate --merge [options] FILE.bib FILE.bib [FILE.bib ...]
@@ -2018,68 +2475,20 @@ is used. The `-x` option makes [bibupdate] look for each paper in the
 [arXiv] and add `eprint` and `archiveprefix` fields for all the papers
 that it finds. In addition, [bibupdate] is able to merge bibliography
 files, removing duplicate papers and keys in the process and,
-optionally, updating citations to renamed duplicate keys in [LaTeX] files.
+optionally, updating citations in [LaTeX] files to use the new keys.
 
 By default, [bibupdate] does not change your original file. Instead, it
 writes the updated entries to a new file, with the filename given by 
 adding an `updated_` prefix, so *file.bib* becomes *updated_file.bib*.
-To update the bib file in place, use `--overwrite`, or give a output
+To update the bib file in place, use `--overwrite`, or give an output
 filename. Existing output files are backed up with `.bak` extensions,
-but `--overwrite` should still be used with care.
+but `--overwrite` should still be used with care because you can
+potentially lose [BibTeX] entries from your files.
 
-This should be used with care because you
-can potentially lose data.
+## Options by task:
 
-**Options by task**:
+{option_summary}
 
-**Updating and checking**
-
-    -m, --mrlookup        use mrlookup to update bibtex entries (default)
-    -M, --mathscinet      use mathscinet to update bibtex entries (less flexible)
-    -n, --mref            use mref to update bibtex entries
-    -a, --all             update or validate ALL BibTeX entries
-    -x, --arxiv           add arXiv eprint fields to entries
-    -c, --check           check all entries and report duplicates without writing a file
-
-**Duplicate listing**
-
-    --list-duplicates     list duplicate papers and keys without writing a file
-    --list-papers         list duplicate papers only
-    --list-keys           list repeated citation keys only
-
-**Duplicate cleanup**
-
-    --deduplicate         remove duplicate papers and rename repeated keys
-    --remove-duplicate-papers
-                          remove duplicate papers, keeping the first
-    --rename-duplicate-keys
-                          rename repeated keys using authors and year
-    --merge               merge two or more .bib files and clean up duplicates
-    -t, --texfile FILE.tex [FILE.tex ...]
-                          update citations in listed TeX files during cleanup
-
-**Output and formatting**
-
-    --output FILE.bib     write the bibliography to this file
-    -o, --overwrite       update/overwrite the bibtex file (use with care)
-    -i FIELDS, --ignored-fields FIELDS
-                          space-separated list of bibtex fields to ignore
-    -k, --keep-fonts      do NOT replace fonts \Bbb, \germ and \scr in titles
-    -w LEN, --wrap LEN    wrap bibtex fields to specified width
-    --threads N           number of concurrent AMS lookups (default: 1)
-
-**Reports and logging**
-
-    -q, --quiet           brief updates and missed lookups
-    -qq                   only print errors
-    -l LOG, --log LOG     log messages to specified file (defaults to stdout)
-
-**Help and version**
-
-    -h, --help            show grouped options and exit
-    -H, --Help            print full program description
-
-**Note:**
 As described below, you should check the updated `.bib` file for errors
 before deleting the original [BibTeX] file.
 
@@ -2104,7 +2513,8 @@ matching, with the title stored in the [BibTeX] file retaining its braces.
 
 If there is a unique match from [mrlookup], then [bibupdate] updates the entry in
 the [BibTeX] file using the field values returned by an [mrlookup] search, except for
-the citation key and any fields excluded by `--ignored-fields`. Any fields that are
+the citation key and any fields excluded by `--ignored-fields`. The publication
+type is also updated (for example, from `@misc` to `@article`). Any fields that are
 not returned by [mrlookup], such as `eprint`, are retained. By default, a message is
 printed whenever an entry in the database is changed. If the title of the retrieved paper
 does not (fuzzily) match that of the original article, then the entry is NOT
@@ -2173,12 +2583,50 @@ Use `--all` to check all recognised entry types.
 
 Update or validate ALL BibTeX entries
 
+#### `-u, --update TYPE [TYPE ...]`
+
+Add recognised publication types to the default update list (`article`, `book`,
+`inproceedings` and `incollection`). This does not force updates of entries
+that already have an `mrnumber`; use `-a` or `-k` to override that skip.
+Types are case-insensitive. Lists stop at a filename or another option,
+and the option can be repeated:
+
+    bibupdate -u misc unpublished papers.bib
+    bibupdate papers.bib -u misc unpublished
+
+#### `-k, --keys KEY [KEY ...]`
+
+Update the BibTeX entries for the specified list of citation keys. These
+entries are checked and updated even if they already have an `mrnumber`,
+or are have a non-standard publication type. Citation keys are
+case-sensitive, with missing keys producing a warning.
+
+    bibupdate -k FayersSpeyer:colremoval alsw25 papers.bib
+    bibupdate papers.bib -k FayersSpeyer:colremoval alsw25
+    bibupdate -k FayersSpeyer:colremoval -k alsw25 papers.bib
+
+More than one citation key can be given, with keys being read up
+untilthe next option or a `.bib` filename. Use `--` to separate keys
+from a bibliography file whose filename des not have a`.bib` extension.
+The `--keys` options also also be used multiple times. Citation keys
+that end in `.bib` can be specified by using an equals sign:
+
+    bibupdate --keys=that-key.bib papers.bib
+
+The `-k` option works with `-m`, `-M`, `-n`, `-x`, `-o`, `--threads`,
+and `--check`. With `-x`, selected entries are checked even when they
+already have an `eprint`. With `--check`, only selected entries are
+checked for updates and no output file is written. `-a` does not expand
+the selection beyond the listed keys. With `-M`, a usable MR number is
+still required. Unknown publication types remain unsupported. `-k`
+cannot be combined with duplicate listing, cleanup, or merging options.
+
 #### `-x, --arxiv`
 
-Update the arXiv entry for each paper
+Update the [arXiv] entry for each paper
 
-When the paper is found, add `eprint` and `archiveprefix` fields to
-the [BibTeX] entry:
+When a paper is found on the [arXiv], the `-x` option adds `eprint` and
+`archiveprefix` fields to the [BibTeX] entry:
 
     eprint = {{2211.07069}},
     archiveprefix = {{arXiv}}
@@ -2205,11 +2653,16 @@ implies `--all`.
 
 Number of concurrent AMS lookups
 
-Use `--threads N` to run `N` searches in parallel. [arXiv] lookups remain
-sequential and keep their delay between requests, regardless of the
-thread count.
+Use `--threads N` to run `N` AMS searches in parallel. In accordance
+with the [arXiv] policy, [arXiv] lookups remain sequential, with a delay
+between requests.
 
-### Duplicate listing
+### Duplicate BibTeX entries
+
+It is not uncommon for large BibTeX files to contain multiple entries
+for the same paper, and for it to use the same citation key for
+difference papers. [bibupdate] provides tools for finding  and fixing
+such duplicates.
 
 #### `--list-duplicates`
 
@@ -2222,15 +2675,22 @@ List duplicate papers only, including possible title-and-author matches
 Two entries are treated as the same paper if they share a DOI, an MR number
 or an arXiv identifier. As a fallback, entries whose normalized titles and
 author lists (surnames and first initials) agree are reported as *possible*
-duplicates. Entries linked through a chain of such matches are grouped
-together. The same rules are used by `--check`, `--remove-duplicate-papers`
+duplicates. Conflicting DOI, MR number or arXiv identifiers keep entries
+separate, and mathematical distinctions in titles are preserved. Entries linked
+through a chain of compatible matches are grouped together.
+The same rules are used by `--check`, `--remove-duplicate-papers`
 and `--deduplicate`.
 
 #### `--list-keys`
 
 List repeated citation keys only
 
-### Duplicate cleanup
+### Cleaning up duplicate entries
+
+The command-line options below can be used to remove duplicate entries
+in a BibTeX file, to remove repeated citation keys, and to merge
+multiple [BibTeX] files. Use `-t` to update the citation keys in [LaTeX]
+files that use these citation keys.
 
 #### `--deduplicate`
 
@@ -2279,12 +2739,12 @@ Merge two or more BibTeX files, removing duplicate papers and keys
 
 The input files must have a `.bib` extension and are processed in the
 order given. When removing duplicates, the rules used by `--deduplicate`
-apply: the first copy of each paper and key is kept, and any repeated
-keys are renamed using the authors' names and the publication year.
-Fields missing from the first copy are added from
-later entries, with earlier values having precedence. Retained entries,
-comments, preambles and string macros keep their original formatting;
-macros are not expanded for duplicate matching.
+apply: the frst [BibTeX] entry for each paper, and each key, arekept,
+with any repeated keys being renamed using the authors' names and the
+publication year. Any fields that are not in the first [BibTeX] entry
+are added from later entries, with earlier values having precedence.
+Retained entries, comments, preambles and string macros keep their
+original formatting. Macros are not expanded for duplicate matching.
 
 Merging is offline and cannot be combined with `--check` or duplicate
 listing options.
@@ -2297,8 +2757,8 @@ first [BibTeX] file, which will be backed up with a `.bak` extension.
     bibupdate --merge first.bib second.bib --output combined.bib
     bibupdate --merge first.bib second.bib -t paper.tex --output combined.bib
 
-Use `-t`/`--texfile` to update unambiguous citations in associated [LaTeX]
-files, which are backed up with `.bak` extensions.
+Use `-t`/`--texfile` to update unambiguous citation keys in associated
+[LaTeX] files, which are backed up with `.bak` extensions.
 
 #### `-t, --texfile FILE.tex [FILE.tex ...]`
 
@@ -2338,8 +2798,12 @@ given as a second positional argument.
 
 #### `-o, --overwrite`
 
-Overwrite the existing [BibTeX] file with the updated version. The original
-file is first backed up with a `.bak` extension. This option cannot be
+Overwrite the existing [BibTeX] file with the updated version. The complete
+output is first written to a temporary file beside the destination. After all
+lookups and writes succeed, the original is backed up with a `.bak` extension
+and the completed output replaces it atomically. Ctrl-C or an error before
+replacement leaves the existing bibliography intact. This protection also
+applies to default and explicitly named output files. This option cannot be
 combined with `--output`.
 
 #### `-i FIELDS, --ignored-fields=FIELDS`
@@ -2359,10 +2823,11 @@ every field:
     bibupdate -i coden -i fjournal file.bib  # ignore coden and fjournal
     bibupdate -i "" file.bib                 # do not ignore any fields
 
-#### `-k, --keep-fonts`
+#### `--keep-fonts`
 
-Use `-k` to retain legacy LaTeX font names in titles. By default, the
-following font substitutions are automatically applied:
+Use `--keep-fonts` to retain legacy [LaTeX] font names in titles. By
+default, the following font substitutions are automatically applied when
+[bibupdate] changes the [BibTeX] entry for a paper:
 
 - `\Bbb X` --> `\mathbb{{X}}`
 - `\scr X` --> `\mathcal{{X}}`
@@ -2378,7 +2843,23 @@ By default, lines are not wrapped (a wrap length of `0`). A positive
 wrap length `LEN` wraps each field value to that width, with a tab before
 continuation lines.
 
-### Reports and logging
+### Help and logging
+
+#### `-h, --help`
+
+Print a short list of command-line options
+
+#### `-hh, -H, --Help`
+
+Print the full-help message
+
+#### `-l LOG, --log LOG`
+
+Log output to file (defaults to stdout)
+
+By default, reports and warnings go to standard output. Use `-l` to write
+them to a file. Existing log files are overwritten. Fatal errors are always
+printed to standard error.
 
 #### `-q, --quiet`
 
@@ -2390,37 +2871,16 @@ With `-q` (or `--quiet`) only a one-line message is printed for updated
 papers, together with the warnings for failed lookups. With `-qq` only errors
 are printed. Failed lookups are printed in red when the output is a terminal.
 
-#### `-l LOG, --log LOG`
-
-Log output to file (defaults to stdout)
-
-By default, reports and warnings go to standard output. Use `-l` to write
-them to a file. Existing log files are overwritten. Fatal errors are always
-printed to standard error.
-
-### Help and version
-
-#### `-h, --help`
-
-Print a short list of command-line options
-
-#### `-H, --Help`
-
-Print the full-help message
-
 ## Known issues
 
-- **BibTeX syntax:** the parser uses regular expressions rather than a full
-  BibTeX grammar. Use brace-delimited entries with one field per line and
-  braced values or simple words. Multiple fields on one line, quoted
-  values, `#` concatenation, string-macro expansion, and
-  fields containing `@` or `={{...}}` can be misread or omitted. Inspect the
-  output carefully when using these forms. Duplicate listing and cleanup use
-  a source scanner that preserves quoted and nested values, comments and macros;
-  macros are not expanded for duplicate matching.
+- **BibTeX syntax:** a shared source scanner preserves quoted and nested values,
+  comments, string macros, `#` concatenation and brace or parenthesis delimiters.
+  String macros are not expanded for searching or duplicate matching. Unclosed
+  entries or malformed fields stop processing before the output is replaced.
 - **Title matching:** capitalization braces and apostrophes are removed before
-  searching and comparing. Mathematics is also removed, which can make distinct
-  titles look similar. TeX commands and accents are not fully decoded, so
+  searching and comparing. Mathematics is omitted from search queries but kept
+  when matching returned titles. Conflicting formulae, single-letter labels and
+  numbers prevent a match. TeX commands and accents are not fully decoded, so
   equivalent spellings can still fail to match. A unique fuzzy title match is
   a heuristic, not a guarantee that a paper has been correctly identified.
 - **Author names:** [mrlookup] uses only the first author's surname. A compound
@@ -2475,7 +2935,11 @@ PARTICULAR PURPOSE. See the GNU General Public License for more details.
     ignored_fields="\n".join("- `" + field + "`" for field in DEFAULT_IGNORED_FIELDS),
     arxiv_delay=arxiv_delay,
     url_timeout=url_timeout,
+    option_summary=option_summary(build_parser()),
 )
+
+# Include brief descriptions of any new options lacking authored explanations.
+__doc__ = long_help(__doc__)
 
 ##############################################################################
 if __name__ == "__main__":
