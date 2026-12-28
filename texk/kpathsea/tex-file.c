@@ -1149,7 +1149,7 @@ kpathsea_find_file_generic (kpathsea kpse, const_string const_name,
     if (all) {
       for (count = 0; ret[count] != NULL; count++) {
         strcpy (tmpbuffer2, ret[count]);
-        if (kpathsea_getlongpath (kpse, tmpbuffer1, tmpbuffer2, 500)) {
+        if (kpathsea_getlongpath (kpse, tmpbuffer1, tmpbuffer2, PATH_MAX)) {
           if (strlen (tmpbuffer1) > strlen (ret[count]))
             ret[count] = realloc (ret[count], strlen (tmpbuffer1) + 1);
           strcpy (ret[count], tmpbuffer1);
@@ -1157,7 +1157,7 @@ kpathsea_find_file_generic (kpathsea kpse, const_string const_name,
       }
     } else {
       strcpy (tmpbuffer2, *ret);
-      if (kpathsea_getlongpath (kpse, tmpbuffer1, tmpbuffer2, 500)) {
+      if (kpathsea_getlongpath (kpse, tmpbuffer1, tmpbuffer2, PATH_MAX)) {
         if (strlen (tmpbuffer1) > strlen (*ret))
           *ret = realloc (*ret, strlen (tmpbuffer1) + 1);
         strcpy (*ret, tmpbuffer1);
