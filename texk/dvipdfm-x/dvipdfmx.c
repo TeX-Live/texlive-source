@@ -191,6 +191,7 @@ show_usage (void)
           my_name);
   printf ("       %s --help|--showpaper|--version\n", my_name);
   printf ("Convert DVI or XDV input to PDF; defaults given below.\n");
+  printf ("If no DVIFILE is given, standard input is read.\n");
   printf ("\nOptions:\n"); 
   printf ("  -c \t\tIgnore color specials (for B&W printing)\n");
   printf ("  --dvipdfm\tEnable DVIPDFM emulation mode\n");

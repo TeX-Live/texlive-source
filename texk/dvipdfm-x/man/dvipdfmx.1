@@ -1,4 +1,4 @@
-.TH "DVIPDFMX" "1" "5 June 2026"
+.TH "DVIPDFMX" "1" "28 December 2026"
 .SH NAME
 dvipdfmx, xdvipdfmx, dvipdfm \- produce PDF files directly from DVI files
 .SH SYNOPSIS
@@ -6,8 +6,9 @@ dvipdfmx, xdvipdfmx, dvipdfm \- produce PDF files directly from DVI files
 or
 .B dvipdfm
 .RI [ options ]
-.I file
+.RI [ file
 .RB [ .dvi ]
+]
 .SH DESCRIPTION
 The program
 .B dvipdfmx
@@ -29,6 +30,9 @@ possible.
 is another incarnation.  It is used as the back end for
 .BR xetex (1)
 and is not intended to be invoked directly.
+.PP
+If no input \fIfile[.dvi]\fP is specified, the dvi file is read from
+standard input.
 .PP
 .B dvipdfmx
 recognizes several commonly used
@@ -59,14 +63,16 @@ is
 which specifies the /ID in the PDF trailer.
 It is used like this (from the TeX level):
 .br
-\especial{pdf:trailerid [ (0123456789abcdef) (01234567890abcdef) ]}
+\especial{pdf:trailerid [ <0123456789abcdef> <01234567890abcdef> ]}
 .br
 That is, the special takes an array (the square brackets) of two 16-byte
-PDF strings (the parentheses). This is the same syntax as LuaTeX's
+PDF strings (the angle brackets). This is the same syntax as LuaTeX's
 .IR "\epdfvariable trailerid" ,
 while different from pdfTeX's
 .IR \epdftrailerid .
 It must appear on the first output page, otherwise it is ignored.
+The explicit hex strings must be present, an empty value inside the
+square brackets will be ignored.
 .PP
 Unrecognized specials will generate warning messages. Packages that may need a
 .B dvipdfm

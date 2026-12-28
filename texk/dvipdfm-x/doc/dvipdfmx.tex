@@ -1095,9 +1095,16 @@ pdf:trailerid [
   <00112233445566778899aabbccddeeff>
 ]
 \end{lstlisting}
-An array of two 16-byte PDF string objects (hexadecimal notion is used in the above example)
-must be supplied as a file identifier. This special command must appear on the first page.
+An array of two 16-byte PDF string objects (hexadecimal notion is used
+in the above example) must be supplied as a file identifier. This
+special command must appear on the first page.
 
+This is useful when reproducible output is desired. In addition, both
+the input filename and output filename must be the same, or the font
+subset tags will be different. If you need to specify different input
+and/or output filenames on different runs, you can read from stdin (omit
+the DVI input file from the command line), and/or write to stdout (use
+\code{-o -}).
 \subsubsection{Encryption}
 
 To protect output PDF with encryption, use \code{pdf:encrypt} special
