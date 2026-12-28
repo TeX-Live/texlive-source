@@ -35,8 +35,8 @@ for those people who are interested.
 --
 -- Details of the script itself, etc.
 --
-local copyright = "Copyright (C) 2024 The LaTeX Project"
-local release_date = "2024-04-08"
+local copyright = "Copyright (C) 2024-2026 The LaTeX Project"
+local release_date = "2026-12-24"
 local script_desc = "System queries for LaTeX using Lua\n"
 local script_name = "l3sys-query"
 
@@ -98,6 +98,12 @@ local option_list =
         desc  = "[d|f] Select just the directories or files in a listing",
         type  = "string"
       },
+    environment =
+      {
+        cmds = {"getvar"},
+        desc = "Look up environment variables not kpathse variables",
+        type = "boolean"
+      },
     version =
       {
         desc = "Prints version information and exits",
@@ -119,6 +125,7 @@ local dir        = lfs.dir
 
 local os   = os
 local exit = os.exit
+local getenv = os.getenv
 
 local string = string
 local find   = string.find
@@ -133,6 +140,8 @@ local concat = table.concat
 local insert = table.insert
 local sort   = table.sort
 
+local set_program_name = kpse.set_program_name
+local var_value = kpse.var_value
 --
 -- Support functions and data
 --
@@ -323,7 +332,7 @@ local function parse_args()
           options[optname] = optarg
         else
           local opts = options[optname] or {}
-          for hit in gmatch(optarg,"([^,%s]+)") do
+          for hit in gmatch(optarg,"([^,]+)") do
             insert(opts,hit)
           end
           options[optname] = opts
@@ -383,7 +392,7 @@ local function help()
   t,longest = format_list(option_list)
   for _,name in ipairs(t) do
     local opt = option_list[name]
-    local filler = rep(" ",longest - name:len() + 1)
+    local filler = rep(" ",longest - name:len())
     if opt.desc then
       if opt.short then
         print("   --" .. name .. "|-" .. opt.short .. filler .. opt.desc)
@@ -521,6 +530,40 @@ cmd_desc.pwd = "Prints the present working directory"
 function cmd_impl.pwd()
   return currentdir()
 end
+
+-- OS Name
+
+cmd_desc.osname = "Prints the name of the current Operating System"
+function cmd_impl.osname()
+  return os.name == "macosx" and "macos" or os.name
+end
+
+-- Get Environment/kpse Variable
+
+cmd_desc.getvar = "get the value of an environment or kpse variable."
+
+function cmd_impl.getvar(arg_list)
+  if match(arg_list,"[%s]") then
+    stderr:write("\nOny one variable may be queried\n")
+    exit(1)
+  else
+   if options.environment then
+     local v = getenv(arg_list)
+     if v == nil then
+       stderr:write("Environment variable not set\n")
+     end
+     return v
+   else
+     kpse.set_program_name("luatex", getenv("progname") or "luatex")
+     local v = var_value(arg_list)
+     if v == nil then
+       stderr:write("KPSE variable not set\n")
+     end
+     return v
+    end
+  end
+end
+
 
 --
 -- Execute the given command
