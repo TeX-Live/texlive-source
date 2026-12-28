@@ -1,3 +1,11 @@
+2026-12-28  Akira Kakuto  <kakuto@jcom.zaq.ne.jp>
+
+	* tex-file.c: Add
+	#ifdef _WIN32
+	#include <kpathsea/c-pathmx.h>
+	#endif
+	since PATH_MAX is not defined in Windows.
+
 2026-12-27  Karl Berry  <karl@freefriends.org>
 
 	* tex-file.c (kpathsea_find_file_generic) [_WIN32]: increase

@@ -34,6 +34,9 @@
 #include <kpathsea/tex-make.h>
 #include <kpathsea/variable.h>
 #include <kpathsea/c-ctype.h>
+#ifdef _WIN32
+#include <kpathsea/c-pathmx.h>
+#endif
 
 /* These are not in the structure
    because it's annoying to initialize lists in C.  */
