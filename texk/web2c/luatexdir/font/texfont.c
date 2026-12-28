@@ -1117,7 +1117,7 @@ int copy_font(int f)
     memcpy(param_base(k), param_base(f), (size_t) (i));
     if (font_math_params(f) > 0) {
         i = (int) (sizeof(*math_param_base(f)) *
-                   (unsigned) font_math_params(f));
+                   ((unsigned) font_math_params(f) + 1));
         font_bytes += (size_t)i;
         math_param_base(k) = xmalloc((unsigned) i);
         memcpy(math_param_base(k), math_param_base(f), (size_t) i);

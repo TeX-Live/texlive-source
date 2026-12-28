@@ -1589,6 +1589,55 @@ static int getmathcodes(lua_State * L)
 }
 
 /*
+    [global] fam size fontid
+
+    The size is "text", "script" or "scriptscript" (or 0, 1, 2 as in
+    node.family_font).
+*/
+
+static int setmathfamily(lua_State * L)
+{
+    int fam, size, f;
+    int level = cur_level;
+    int n = 1;
+    if (lua_type(L,1) == LUA_TSTRING) {
+        const char *s = lua_tostring(L,1);
+        if (lua_key_eq(s,global)) {
+            level = level_one;
+            n = 2;
+        }
+    }
+    fam = luaL_checkinteger(L, n);
+    check_char_range(fam, "setmathfamily", 256);
+    if (lua_type(L,n+1) == LUA_TSTRING) {
+        const char *s = lua_tostring(L,n+1);
+        if (lua_key_eq(s,text)) {
+            size = text_size;
+        } else if (lua_key_eq(s,script)) {
+            size = script_size;
+        } else if (lua_key_eq(s,scriptscript)) {
+            size = script_script_size;
+        } else {
+            luaL_error(L, "tex.setmathfamily: size must be 'text', 'script' or 'scriptscript'");
+            return 0;
+        }
+    } else {
+        size = luaL_checkinteger(L, n+1);
+        if (size < text_size || size > script_script_size) {
+            luaL_error(L, "tex.setmathfamily: size must be 0, 1 or 2");
+            return 0;
+        }
+    }
+    f = luaL_checkinteger(L, n+2);
+    if (! is_valid_font(f)) {
+        luaL_error(L, "tex.setmathfamily: invalid font id %d", f);
+        return 0;
+    }
+    def_fam_fnt(fam, size, f, level);
+    return 0;
+}
+
+/*
 
 static int setdelcode(lua_State * L)
 {
@@ -1774,8 +1823,9 @@ static int settex(lua_State * L)
                     luaL_error(L, "unsupported value type");
                 }
                 assign_internal_value((isglobal ? 4 : 0), equiv(cur_cs1), j);
-            } else if (is_glue_assign(cur_cmd1)) {
-                int a = isglobal;
+            } else if (is_glue_assign(cur_cmd1) || is_mu_glue_assign(cur_cmd1)) {
+                /* the define macro tests a >= 4 for global */
+                int a = (isglobal ? 4 : 0);
                 if (lua_type(L, i) == LUA_TNUMBER) {
                     halfword value = copy_node(zero_glue);
                     width(value) = lua_roundnumber(L,i);
@@ -1783,10 +1833,10 @@ static int settex(lua_State * L)
                     if (i > 3) { shrink(value) = lua_roundnumber(L,i+2); }
                     if (i > 4) { stretch_order(value) = lua_tointeger(L,i+3); }
                     if (i > 5) { shrink_order(value) = lua_tointeger(L,i+4); }
-                    define(equiv(cur_cs1), assign_glue_cmd, value);
+                    define(equiv(cur_cs1), cur_cmd1, value);
                 } else {
                     halfword *j1 = check_isnode(L, i);     /* the value */
-                    define(equiv(cur_cs1), assign_glue_cmd, *j1);
+                    define(equiv(cur_cs1), cur_cmd1, *j1);
                 }
             } else if (is_toks_assign(cur_cmd1)) {
                 if (lua_type(L,i) == LUA_TSTRING) {
@@ -3686,6 +3736,7 @@ static const struct luaL_Reg texlib[] = {
     { "getlccode", getlccode },
     { "setmathcode", setmathcode },
     { "getmathcode", getmathcode },
+    { "setmathfamily", setmathfamily },
     { "getmathcodes", getmathcodes },
     { "setsfcode", setsfcode },
     { "getsfcode", getsfcode },

@@ -21,6 +21,7 @@ with LuaTeX; if not, see <http://www.gnu.org/licenses/>.
 
 #include "ptexlib.h"
 
+#include <kpathsea/absolute.h>
 #include <kpathsea/c-dir.h>
 #include <kpathsea/c-ctype.h>
 #include "lua/luatex-api.h"
@@ -1544,8 +1545,18 @@ void remove_pdffile(PDF pdf)
 {
     if (pdf != NULL) {
         if (!kpathsea_debug && pdf->file_name && (pdf->draftmode == 0)) {
-            xfclose(pdf->file, pdf->file_name);
-            remove(pdf->file_name);
+	  /*tex The |pdf->file_name| should not include the path, but we will check to be sure. */
+	    boolean absolute = kpse_absolute_p(pdf->file_name, false);
+	    if (output_directory && !absolute) {
+	      char *fname;
+	      fname = concat3(output_directory, DIR_SEP_STRING, pdf->file_name);
+	      xfclose(pdf->file, fname);
+	      remove(fname);
+	      free(fname);
+	    }else {
+	      xfclose(pdf->file, pdf->file_name);
+	      remove(pdf->file_name);
+	    }
         }
     }
 }
@@ -2511,8 +2522,16 @@ void pdf_finish_file(PDF pdf, int fatal_error) {
                 pdf_puts(pdf, "\n%%EOF\n");
                 pdf_flush(pdf);
                 if (callback_id == 0) {
+		    boolean absolute = kpse_absolute_p(pdf->file_name, false);
                     tprint_nl("Output written on ");
-                    tprint(pdf->file_name);
+		    if (output_directory && !absolute) {
+		      char *fname;
+		      fname = concat3(output_directory, DIR_SEP_STRING, pdf->file_name);
+		      tprint(fname);
+		      free(fname);
+		    } else {
+		      tprint(pdf->file_name);
+		    }
                     tprint(" (");
                     print_int(total_pages);
                     tprint(" page");

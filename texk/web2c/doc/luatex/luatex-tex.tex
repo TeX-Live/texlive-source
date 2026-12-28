@@ -501,7 +501,9 @@ tex.xspaceskip
 
 \subsubsection{Muglue parameters}
 
-All muglue parameters are to be used read|-|only and return a \LUA\ string.
+The muglue parameters accept and return a userdata object that represents a
+\nod {glue_spec} node, just like the glue parameters. The dimensions are in
+units of \type {mu}, scaled by 65536, so \type {3mu} is \type {3*65536}.
 
 \startthreecolumns
 \starttyping
@@ -869,6 +871,26 @@ Normally, the third and fourth values in a delimiter code assignment will be zer
 according to \lpr {Udelcode} usage, but the returned table can have values there
 (if the delimiter code was set using \prm {delcode}, for example). Unset \type
 {delcode}'s can be recognized because \type {dval[1]} is $-1$.
+
+\stopsubsection
+
+\startsubsection[title={Math families: \type {setmathfamily}}]
+
+\topicindex{math+families}
+
+\libindex{setmathfamily}
+
+The fonts of a math family, normally set with \prm {textfont}, \prm
+{scriptfont} and \prm {scriptscriptfont}, can be assigned with:
+
+\startfunctioncall
+tex.setmathfamily (["global",] <number> fam, <string> size, <number> fontid)
+\stopfunctioncall
+
+The size is one of \type {text}, \type {script} or \type {scriptscript}; the
+numbers 0, 1 and 2 are accepted as well. The assignment has the same side
+effects as the primitives, so the math parameters are initialized from the font.
+The current value can be queried with \type {node.family_font}.
 
 \stopsubsection
 

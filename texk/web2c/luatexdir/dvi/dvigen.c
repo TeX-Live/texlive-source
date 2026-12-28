@@ -21,7 +21,9 @@ with LuaTeX; if not, see <http://www.gnu.org/licenses/>.
 
 */
 
+
 #include "ptexlib.h"
+#include <kpathsea/absolute.h>
 
 #undef write_dvi
 
@@ -1594,8 +1596,16 @@ void dvi_finish_file(PDF pdf, int fatal_error)
         if (dvi_ptr > 0)
             write_dvi(0, dvi_ptr - 1);
         if (callback_id == 0) {
+	    boolean absolute = kpse_absolute_p(pdf->file_name, false);
             tprint_nl("Output written on ");
-            tprint(pdf->file_name);
+	    if (output_directory && !absolute) {
+	      char *fname;
+	      fname = concat3(output_directory, DIR_SEP_STRING, pdf->file_name);
+	      tprint(fname);
+	      free(fname);
+	    } else {
+		      tprint(pdf->file_name);
+	    }
             tprint(" (");
             print_int(total_pages);
             tprint(" page");

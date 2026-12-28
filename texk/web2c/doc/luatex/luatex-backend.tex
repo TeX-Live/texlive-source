@@ -510,6 +510,24 @@ forward reference so when you ask for a future page, you do get a number back.
 
 \stopsubsection
 
+\startsubsection[title={\type {getdestref}}]
+
+\topicindex{\PDF+destinations}
+
+\libindex{getdestref}
+
+The object number of a destination with a numeric identifier (as created with
+\type {\pdfextension dest num} or a \nod {pdf_dest} node) can be fetched with
+this function. Like \type {getpageref} this can be a forward
+reference, so you can for instance build an outline tree with \type {pdf.obj}
+before the destinations are placed.
+
+\startfunctioncall
+<number> n = pdf.getdestref(123)
+\stopfunctioncall
+
+\stopsubsection
+
 \startsubsection[title={\type {registerannot}}]
 
 \topicindex{\PDF+annotations}

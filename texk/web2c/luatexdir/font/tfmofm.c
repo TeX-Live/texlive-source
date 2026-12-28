@@ -1041,8 +1041,12 @@ int read_tfm_info(internal_font_number f, const char *cnom, scaled s)
     /*tex Read character data. */
     for (k = bc; k <= ec; k++) {
         store_char_info(k);
-        if (ci._width_index == 0)
-            continue;
+        /*tex
+            \TeX\ checks every |char_info| word in |bc..ec|, also those of
+            nonexistent characters (|width_index=0|), so a gap in the character
+            range cannot hide out of range indices or tag remainders. Only after
+            these checks a nonexistent character is skipped.
+        */
         if (ci._width_index >= nw || ci._height_index >= nh ||
             ci._depth_index >= nd || ci._italic_index >= ni)
             tfm_abort;
@@ -1083,6 +1087,9 @@ int read_tfm_info(internal_font_number f, const char *cnom, scaled s)
           NOT_FOUND:
             break;
         }
+        /*tex A nonexistent character has been validated, but is not stored. */
+        if (ci._width_index == 0)
+            continue;
         /*tex Put it in the actual font. */
         co = get_charinfo(f, k);
         set_charinfo_index(co, k);

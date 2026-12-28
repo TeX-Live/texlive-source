@@ -1021,6 +1021,19 @@ static int getpdfpageref(lua_State * L)
     return 1 ;
 }
 
+static int getpdfdestref(lua_State * L)
+{
+    if (lua_type(L, 1) == LUA_TNUMBER) {
+        int c = (int) lua_tointeger(L, 1);
+        if (c > 0) {
+            lua_pushinteger(L, (pdf_get_obj(static_pdf, obj_type_dest, c, false)));
+            return 1;
+        }
+    }
+    lua_pushnil(L);
+    return 1 ;
+}
+
 static int getpdfxformname(lua_State * L)
 {
     if (lua_type(L, 1) == LUA_TNUMBER) {
@@ -1346,6 +1359,7 @@ static const struct luaL_Reg pdflib[] = {
     { "reserveobj", l_reserveobj },
     { "getpos", l_getpos },
     { "getpageref", getpdfpageref },
+    { "getdestref", getpdfdestref },
     { "getmaxobjnum", getpdfmaxobjnum },
     { "print", luapdfprint },
     { "getobjtype", getpdfobjtype },

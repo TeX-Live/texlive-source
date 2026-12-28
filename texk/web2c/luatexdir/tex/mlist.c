@@ -928,8 +928,13 @@ void fixup_math_parameters(int fam_id, int size_id, int f, int lvl)
 
         */
 
+        int ex = fam_fnt(3, size_id);
+        scaled drt = is_old_mathfont(ex, total_mathex_params)
+            ? font_param(ex, 8) : 0;
+
         DEFINE_DMATH_PARAMETERS(math_param_radical_vgap, size_id,
-            (default_rule_thickness(size_id) + (abs(math_x_height(size_id)) / 4)), lvl);
+            (drt + (abs(math_x_height(size_id)) / 4)), lvl);
+
         DEFINE_MATH_PARAMETERS(math_param_radical_degree_raise, size_id,
             60, lvl);
         DEFINE_DMATH_PARAMETERS(math_param_radical_degree_raise, size_id,

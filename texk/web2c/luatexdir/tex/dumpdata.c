@@ -32,7 +32,7 @@ with LuaTeX; if not, see <http://www.gnu.org/licenses/>.
 
 */
 
-#define FORMAT_ID (907+62)
+#define FORMAT_ID (907+63)
 #if ((FORMAT_ID>=0) && (FORMAT_ID<=256))
 #error Wrong value for FORMAT_ID.
 #endif
@@ -398,7 +398,7 @@ boolean load_fmt_file(const char *fmtname)
     }
     undump_int(x);
     format_debug("engine name size", x);
-    if ((x < 0) || (x > 256)) {
+    if ((x <= 0) || (x > 256)) {
        /*tex The format file is corrupt. */
         goto BAD_FMT;
     }

@@ -1,3 +1,39 @@
+2026-12-28 Luigi Scarso <luigi.scarso@gmail.com>
+	
+	* Only use the ex-font parameter when family 3 holds a suitable font
+	 (See [Dev-luatex] Heap out-of-bounds read of \nullfont parameter 8 in fixup_math_parameters()
+	  when \textfont2 is assigned before \textfont3) Thanks to Andreas Korb
+	* Fixed copy_font() in font/texfont.c 
+	* Luatex 1.27.18
+
+2026-12-13 Luigi Scarso <luigi.scarso@gmail.com>
+	
+	* Fix for Possible Web2C bug: zero engine-name length in .base and .fmt files
+	(see https://tug.org/pipermail/tex-k/2026-October/004396.html)
+	* New FORMAT_ID
+	* Luatex 1.27.17
+
+2026-11-30 Luigi Scarso <luigi.scarso@gmail.com>
+	
+	* 1. pdf.getdestref(n): object number of a numbered destination, also as a forward reference, analogous to pdf.getpageref.
+	* 2. tex.setmathfamily(["global",] fam, size, fontid) with size "text", "script", "scriptscript" (or 0, 1, 2 as in    node.family_font). Invalid arguments raise an error.
+	* 3: tex.set now accepts mu glue (thinmuskip, medmuskip, thickmuskip), as numbers or a glue_spec.
+	(thanks to  Patrick Gundlach )	
+	* LuaTeX 1.27.16
+
+
+2026-11-30 Luigi Scarso <luigi.scarso@gmail.com>
+	
+	* Fix for "[Dev-luatex] LuaTeX: on fatal error, remove_pdffile() deletes <jobname>.pdf in the current directory, ignoring --output-directory"
+	* LuaTeX 1.27.15
+
+	
+2026-11-29 Luigi Scarso <luigi.scarso@gmail.com>
+	
+	* Fix for "[Dev-luatex] LuaTeX loads TFM files that TeX, pdfTeX, and XeTeX reject" (thanks to 정동우 )
+	* LuaTeX 1.27.14
+
+	
 2026-11-27 Luigi Scarso <luigi.scarso@gmail.com>
 	
 	* Experimental support for webassembly via wasi-sdk and wasmtime
