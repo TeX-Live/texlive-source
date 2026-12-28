@@ -43,8 +43,8 @@ my $workdir = cwd;
 ### Script identification
 my $scriptname = 'ltximg';
 my $program    = 'LTXimg';
-my $nv         = 'v2.2';
-my $date       = '2026-11-27';
+my $nv         = 'v2.3';
+my $date       = '2026-12-27';
 my $copyright  = <<"END_COPYRIGHT" ;
 [$date] - LaTeX environments to image and standalone files
 END_COPYRIGHT
@@ -1319,16 +1319,24 @@ my $no_del = "\0";
 my $del    = $no_del;
 
 ### Rules
+my $balanced    = qr/(\{ (?: [^{}]++ | (?-1) )*+ \}) /x; # {...} with nested braces
 my $llaves      = qr/\{ .+? \}                                                          /x;
 my $no_llaves   = qr/(?: $llaves )?                                                     /x;
 my $corchetes   = qr/\[ .+? \]                                                          /x;
 my $delimitador = qr/\{ (?<del>.+?) \}                                                  /x;
-my $scontents   = qr/Scontents [*]? $no_corchete                                        /ix;
-my $verb        = qr/(?:((spv|(?:q|f)?v|V)erb|$opts_cmd{string}{myverb})[*]?)           /ix;
-my $lst         = qr/(?:(lst|pyg)inline)(?!\*) $no_corchete                             /ix;
-my $mint        = qr/(?: $mintline |SaveVerb) (?!\*) $no_corchete $no_llaves $llaves    /ix;
-my $no_mint     = qr/(?: $mintline) (?!\*) $no_corchete                                 /ix;
-my $marca       = qr/\\ (?:$verb | $lst |$scontents | $mint |$no_mint) (?:\s*)? (\S) .+? \g{-1}     /sx;
+my $endname     = qr/(?![a-zA-Z\@])                                                     /x; # \verb, not \verbatiminput
+my $optarg      = qr/(?:\[ .*? \])?+ /sx; # never extend it to a later "]"
+my $scontents   = qr/Scontents $endname [*]? $optarg                                    /ix;
+my $verb        = qr/(?: (?-i:verb) | spverb | [qf]verb ) $endname [*]?                 /ix;
+my $verbopt     = qr/(?: Verb | $opts_cmd{string}{myverb} ) $endname [*]? $optarg       /x;
+my $lst         = qr/(?:(lst|pyg)inline) $endname (?!\*) $optarg                        /ix;
+my $mint        = qr/(?: mint | mintinline | SaveVerb) $endname (?!\*) $optarg (?> $llaves )/ix;
+my $no_mint     = qr/(?: $mintline) $endname (?!\*) $optarg                             /ix;
+my $marca       = qr/\\ (?:$verb | $verbopt | $lst |$scontents | $mint |$no_mint) (?:\s*)? ([^\s\\{}a-zA-Z]) .+? \g{-1} /sx;
+# definitions: \let\code=\Verb or \newcommand\myverb[2][]{...}
+my $defname     = qr/\\ (?: let \s* \\ [a-zA-Z\@]+ \s* =? \s* \\ [a-zA-Z\@]+
+                          | (?: (?: re | provide )? (?: new )? command | def ) [*]? \s* \{? \s* \\ [a-zA-Z\@]+ \s* \}? (?: \s* \[ [^\[\]]* \] )*
+                        )                                                               /x;
 my $comentario  = qr/^ \s* \%+ .+? $                                                    /mx;
 my $definedel   = qr/\\ (?: DefineShortVerb | lstMakeShortInline| MakeSpecialShortVerb ) [*]? $no_corchete $delimitador /ix;
 my $indefinedel = qr/\\ (?: (Undefine|Delete)ShortVerb | lstDeleteShortInline) $llaves  /ix;
@@ -1337,7 +1345,8 @@ Log('Making changes to inline/multiline verbatim before extraction');
 
 ### Changes in input file for verbatim inline/multiline
 while ($document =~
-        / $marca
+        / $defname (*SKIP)(*F)
+        | $marca
         | $comentario
         | $definedel
         | $indefinedel
@@ -1369,7 +1378,7 @@ $document =~ s/\\[}]/<LTXSBC>/g;
 my $nestedbr   = qr /   ( [{] (?: [^{}]++ | (?-1) )*+ [}]  )                      /x;
 my $fvextra    = qr /\\ (?: (Save|Esc)Verb [*]?) $no_corchete                     /x;
 my $mintedbr   = qr /\\ (?:$mintline|pygment) (?!\*) $no_corchete $no_llaves      /x;
-my $tcbxverb   = qr /\\ (?: tcboxverb [*]?| Scontents [*]? |$opts_cmd{string}{myverb} [*]?|lstinline) $no_corchete /x;
+my $tcbxverb   = qr /\\ (?: tcboxverb | Scontents | Verb | $opts_cmd{string}{myverb} | lstinline | pyginline) $endname [*]? $no_corchete /x;
 my $verb_brace = qr /   (?:$tcbxverb|$mintedbr|$fvextra) (?:\s*)? $nestedbr       /x;
 
 ### Change \verb*{code} for verbatim inline/multiline
@@ -1788,8 +1797,8 @@ if ($opts_cmd{boolean}{force}) {
                       \\begin\{PSTexample\}.+?\\end\{PSTexample\}(*SKIP)(*F)|
                       \\begin\{postscript\}.+?\\end\{postscript\}(*SKIP)(*F)|
                          (?<code>
-                         (?:\\psset\{(?:\{.*?\}|[^\{])*\}.+?)?  # if exist ...save
-                         \\begin\{(?<env> pspicture\*?| psgraph)\} .+? \\end\{\k<env>\}
+                         (?:\\psset$balanced.+?)?  # if exist ...save
+                         (?<nest> \\begin\{(?<env> pspicture\*?| psgraph)\} (?: (?&nest) | (?! \\end\{\k<env>\}) . )*+ \\end\{\k<env>\} )
                          )
                      /\\begin\{preview\}$+{code}\\end\{preview\}/gmsx;
     }
@@ -1800,8 +1809,8 @@ if ($opts_cmd{boolean}{force}) {
                       \\begin\{preview\}.+?\\end\{preview\}(*SKIP)(*F)|
                       \\begin\{postscript\}.+?\\end\{postscript\}(*SKIP)(*F)|
                         (?<code>
-                        (?:\\tikzset\{(?:\{.*?\}|[^\{])*\}.+?)?  # if exist ...save
-                        \\begin\{(?<env> tikzpicture)\} .+? \\end\{\k<env>\}
+                        (?:\\tikzset$balanced.+?)?  # if exist ...save
+                        (?<nest> \\begin\{tikzpicture\} (?: (?&nest) | (?! \\end\{tikzpicture\}) . )*+ \\end\{tikzpicture\} )
                         )
                      /\\begin\{preview\}$+{code}\\end\{preview\}/gmsx;
     }
@@ -2617,7 +2626,7 @@ if ($clean{pst} and $outfile) {
                    (?: ^ $USEPACK \{ | \G) [^}]*? \K (,?) \s* $PALABRAS (\s*) (,?) /$1 and $3 ? ',' : $1 ? $2 : ''/gemsx;
     Log("Remove \\psset\{...\} in preamble for $opts_cmd{string}{output}$outext");
     $preamble =~ s/\%<\*$dtxverb> .+?\%<\/$dtxverb>(*SKIP)(*F)|
-                   \\psset\{(?:\{.*?\}|[^\{])*\}(?:[\t ]*(?:\r?\n|\r))+//gmsx;
+                   \\psset$balanced(?:[\t ]*(?:\r?\n|\r))+//gmsx;
     Log("Remove \\SpecialCoor in preamble for $opts_cmd{string}{output}$outext");
     $preamble =~ s/\%<\*$dtxverb> .+?\%<\/$dtxverb>(*SKIP)(*F)|
                    \\SpecialCoor(?:[\t ]*(?:\r?\n|\r))+//gmsx;
@@ -2855,13 +2864,13 @@ if ($outfile) {
     if ($clean{pst}) {
         $out_file =~ s/\\begin\{nopreview\}.+?\\end\{nopreview\}(*SKIP)(*F)|
                        \%<\*$dtxverb> .+? \%<\/$dtxverb>(*SKIP)(*F)|
-                       \\psset\{(?:\{.*?\}|[^\{])*\}(?:[\t ]*(?:\r?\n|\r))?+//gmsx;
+                       \\psset$balanced(?:[\t ]*(?:\r?\n|\r))?+//gmsx;
     }
     # Clean \tikzset{...} content in <output file>
     if ($clean{tkz}) {
         $out_file =~ s/\\begin\{nopreview\}.+?\\end\{nopreview\}(*SKIP)(*F)|
                        \%<\*$dtxverb> .+? \%<\/$dtxverb>(*SKIP)(*F)|
-                       \\tikzset\{(?:\{.*?\}|[^\{])*\}(?:[\t ]*(?:\r?\n|\r))?+//gmsx;
+                       \\tikzset$balanced(?:[\t ]*(?:\r?\n|\r))?+//gmsx;
     }
     # Revert all changes in outfile
     $out_file =~ s/\\begin\{nopreview\}\%$tmp\s*(.+?)\s*\\end\{nopreview\}\%$tmp/$1/gmsx;
