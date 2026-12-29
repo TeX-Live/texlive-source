@@ -175,7 +175,6 @@ texmf-dist/scripts/runtexshebang/runtexshebang.lua runtexshebang
 texmf-dist/scripts/show-pdf-tags/show-pdf-tags.lua show-pdf-tags
 texmf-dist/scripts/spanish-mathml-intent/spmmli-tool.lua spmmli-tool
 texmf-dist/scripts/spix/spix.py spix
-texmf-dist/scripts/splitindex/splitindex.pl splitindex
 texmf-dist/scripts/sqltex/sqltex sqltex
 texmf-dist/scripts/srcredact/srcredact.pl srcredact
 texmf-dist/scripts/sty2dtx/sty2dtx.pl sty2dtx

@@ -238,7 +238,6 @@ texmf_other_scripts = \
 	show-pdf-tags/show-pdf-tags.lua \
 	spanish-mathml-intent/spmmli-tool.lua \
 	spix/spix.py \
-	splitindex/splitindex.pl \
 	sqltex/sqltex \
 	srcredact/srcredact.pl \
 	sty2dtx/sty2dtx.pl \
