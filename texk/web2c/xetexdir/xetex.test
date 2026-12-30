@@ -1,9 +1,11 @@
 #! /bin/sh
-
-# Copyright (C) 2010 Peter Breitenlohner <tex-live@tug.org>
+# $Id$
+# Copyright 2015-2022 Norbert Preining <tex-live@tug.org>
+# Copyright 2010-2015 Peter Breitenlohner <tex-live@tug.org>
 # You may freely use, modify and/or distribute this file.
 
-# Not really a test, just making sure the program executes.
+# Make sure the shell does not interpret the output name when starting
+# the output driver.
 
 BinDir=${BinDir:-.}
 ExeExt=${ExeExt:-}
@@ -11,3 +13,36 @@ _xetex=$BinDir/xetex$ExeExt
 
 $_xetex -version || exit 1
 
+test -n "$COMSPEC" && exit 0  # these names are not valid on Windows
+
+TEXMFCNF=$srcdir/../kpathsea; export TEXMFCNF
+rm -f xetex-shell[1-4]
+mkdir -p xetests
+rc=0
+
+# runtest NAME OPTIONS...: use echo as output driver; xetex must succeed,
+# and the driver must get exactly NAME as the output file.
+runtest () {
+  name=$1; shift
+  $_xetex -ini -interaction=nonstopmode \
+    -output-driver='/bin/cat >/dev/null; echo driver:' \
+    "$@" '\catcode123=1 \catcode125=2 \shipout\hbox{}\end' >xetests/xeq.out
+  status=$?
+  cat xetests/xeq.out
+  test $status -eq 0 || { echo "$0: exit status $status: $name"; rc=1; }
+  grep -F "driver: -o $name" xetests/xeq.out >/dev/null \
+    || { echo "$0: wrong output name, not $name"; rc=1; }
+}
+
+job='xeq`>xetex-shell1`$(>xetex-shell2)'"'"';>xetex-shell3;'"'"
+runtest "$job.pdf" -jobname="$job"
+
+odir='xetests/xeq`>xetex-shell4`'
+mkdir -p "$odir"
+runtest "$odir/xeq.pdf" -output-directory="$odir" -jobname=xeq
+
+for f in xetex-shell1 xetex-shell2 xetex-shell3 xetex-shell4; do
+  test -f $f && { echo "$0: shell interpreted the output name: $f"; rc=1; }
+done
+rm -rf xetex-shell[1-4] xeq* xetests/xeq*
+exit $rc

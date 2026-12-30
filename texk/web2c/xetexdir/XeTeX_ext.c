@@ -2639,19 +2639,41 @@ Isspace(char c)
 }
 #endif
 
+/* Append S to the command line at Q, escaped for use inside CMD_QUOTE
+   quotes, and return the new end. Needs up to 4 bytes per byte of S. */
+#if defined(WIN32)
+#define CMD_QUOTE '\"'
+#else
+#define CMD_QUOTE '\''  /* the shell expands nothing in single quotes */
+#endif
+static char *
+append_escaped(char *q, const char *s)
+{
+    for (; *s; s++) {
+#if defined(WIN32)
+        if (*s == '\"')
+            *q++ = '\\';
+#else
+        if (*s == '\'') {  /* close, escaped quote, reopen: '\'' */
+            *q++ = '\'';
+            *q++ = '\\';
+            *q++ = '\'';
+        }
+#endif
+        *q++ = *s;
+    }
+    return q;
+}
+
 int
 open_dvi_output(FILE** fptr)
 {
     if (nopdfoutput) {
         return open_output(fptr, FOPEN_WBIN_MODE);
     } else {
-        const char *p = (const char*)nameoffile+1;
+        const char *name = (const char*)nameoffile+1;
         char    *cmd, *q, *bindir = NULL;
-        int len = strlen(p);
-        while (*p)
-            if (*p++ == '\"')
-                ++len;
-        len += strlen(outputdriver);
+        size_t len = 4 * strlen(name) + strlen(outputdriver);
 #ifndef WIN32
         if (!kpse_absolute_p(outputdriver, true))
             bindir = kpse_var_value("SELFAUTOLOC");
@@ -2659,11 +2681,8 @@ open_dvi_output(FILE** fptr)
             len += strlen(bindir) + 1;
 #endif
         if (output_directory)
-            len += strlen(output_directory);
-        len += 10; /* space for -o flag, quotes, NUL */
-        for (p = (const char*)nameoffile+1; *p; p++)
-            if (*p == '\"')
-                ++len;  /* allow extra space to escape quotes in filename */
+            len += 4 * strlen(output_directory);
+        len += 10; /* space for -o flag, slash, quotes, NUL */
         cmd = xmalloc(len);
 #ifdef WIN32
         strcpy(cmd, outputdriver);
@@ -2676,21 +2695,18 @@ open_dvi_output(FILE** fptr)
             strcpy(cmd, outputdriver);
         }
 #endif
-        strcat(cmd, " -o \"");
+        strcat(cmd, " -o ");
+        q = cmd + strlen(cmd);
+        *q++ = CMD_QUOTE;
         if (output_directory) {
             len = strlen(output_directory);
             if (IS_DIR_SEP(output_directory[len-1]))
                 output_directory[len-1] = '\0';
-            strcat(cmd, output_directory);
-            strcat(cmd, "/");
+            q = append_escaped(q, output_directory);
+            *q++ = '/';
         }
-        q = cmd + strlen(cmd);
-        for (p = (const char*)nameoffile+1; *p; p++) {
-            if (*p == '\"')
-                *q++ = '\\';
-            *q++ = *p;
-        }
-        *q++ = '\"';
+        q = append_escaped(q, name);
+        *q++ = CMD_QUOTE;
         *q = '\0';
         if (papersize != 0) {
             char* cmd2 = concat3(cmd, " -p ", papersize);
