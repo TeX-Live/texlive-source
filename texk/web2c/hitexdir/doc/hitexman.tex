@@ -425,8 +425,7 @@ Because the compression is a complicated operation, it is not done at run time,
 but a separate program computes the compressed tables which are loaded into
 the \HiTeX\ engine at compiletime. Therefore \HiTeX\ is different from other
 unicode \TeX\ engines: With \HiTeX, it is not a good idea
-to load the complete unicode character data at runtime. The loading would destroy the
-compression and would sooner or later produce an overflow error for the hash table.
+to load the complete unicode character data at runtime.
 Instead the character data is already part of the \HiTeX\ engine when it starts
 with exactly the same values it would and should have after the runtime initialization.
 
@@ -608,8 +607,8 @@ The primitives \ctl{Umathchardef} and \ctl{Umathcharnumdef} are extended version
 of \ctl{mathchardef}. Both define shorthand definitions for math characters.
 Given the previous sections, the syntax should be no surprise.
 \medskip
-\rule\sym{shorthand deﬁnition}:\ctl{Umathcharnumdef}\sym{control\ sequence} \opt{\.{=}} \sym{Umath\ code}.
-\rule\sym{shorthand deﬁnition}:\ctl{Umathchardef}\sym{control\ sequence} \opt{\.{=}}
+\rule\sym{shorthand deffinition}:\ctl{Umathcharnumdef}\sym{control\ sequence} \opt{\.{=}} \sym{Umath\ code}.
+\rule\sym{shorthand deffinition}:\ctl{Umathchardef}\sym{control\ sequence} \opt{\.{=}}
    \sym{class} \sym{Ufamily} \sym{utf\ character\ code}.
 \medskip
 These primitives will behave pretty much as expected. For example if you say
@@ -689,32 +688,28 @@ but not as an \sym{internal\ integer}. If you write
 while \HiTeX\ (like \XeTeX) accepts it and sets the code.
 
 \item The internal bit packed format used by \LuaTeX\ is different from the format used by \HiTeX\ and \XeTeX.
-For example the sequence \ctl{Udelcode}\.{0='12 '34567} followed by \ctl{the}\ctl{Udelcodenum}\.0 will produce: in \HiTeX\ 20986231 =\.{'120034567}, in \XeTeX\ 1094728055 =\.{'10120034567}, and in \LuaTeX\ 70742016 =\.{'415670000}.
-While \HiTeX\ uses internaly the same flag bit \.{'10000000000}
-as \XeTeX, the flag bit is removed when retrieving the number. 
+For example the sequence \ctl{Udelcode}\.{0='12 '34567} followed
+by \ctl{the}\ctl{Udelcodenum}\.0 will produce: in \HiTeX\ and in \XeTeX\ 1094728055 =\.{'10120034567}, and
+in \LuaTeX\ 70742016 =\.{'415670000}.
+As can be seen, \XeTeX\ and \HiTeX\ internaly add the same flag bit \.{'10000000000}.
 
-As a consequence, \LuaTeX\ will not be able to read  with \ctl{Udelcodenum}
-the  delimiter code produced with \ctl{the}\ctl{Udelcodenum}. To continuing the previous example,
-let's see what happens if we feed the output of \ctl{the}\ctl{Udelcodenum}\.{0} back
-as input to \ctl{Udelcodenum}\.{1}.
+To continuing the previous example, let's see what happens if we feed the output of \ctl{the}\ctl{Udelcodenum}\.{0} back
+as input to \ctl{Udelcodenum}\.{1}:
 Using \LuaTeX, the code sequence \ctl{Udelcodenum}\.{1=70742016} will throw an``Invalid delimiter code'' error and uses zero instead.
-Using \XeTeX, the code sequence \ctl{Udelcodenum}\.{1=1094728055} the will silently ignore
-the leading flag-bit on the right hand side of the equal sign.
-Using \HiTeX, the code sequence \ctl{Udelcodenum}\.{1= 20986231} is perfectly legal anyway.
+As a consequence, \LuaTeX\ will not be able to read  with \ctl{Udelcodenum}
+the  delimiter code produced with \ctl{the}\ctl{Udelcodenum}.
+Using \HiTeX\ or \XeTeX, the code sequence \ctl{Udelcodenum}\.{1=1094728055} the will silently ignore
+the leading flag-bit on the right hand side of the equal sign and will store the same \ctl{Udelcode} for 1 and 0.
 
 \item As with the primitives \ctl{mathchardef} and \ctl{Umathchardef} also
 \ctl{delcode} and \ctl{Udelcode} accept an overlapping range of values, and the same
-values have different semantics. Internaly \HiTeX\ (as well as \XeTeX) uses a flag bit
+values have different semantics. Internaly \HiTeX\ and \XeTeX use a flag bit
 to distinguish the two types of values.
 If you use \ctl{delcode} to retrieve a value set with \ctl{Udelcodenum}, \HiTeX\ and \XeTeX\ will
-issue an error message. In the other direction \XeTeX\ will again raise an error;
-\HiTeX will issue only a warning
-giving you the value but leaving it open whether it belongs to a \ctl{delcode} or \ctl{Udelcode}.
-
-The design decission for \ctl{Udelcodenum} was here:
-should the output number be equal to the input number or should the output number reveal also
-the semantics. If the current decission creates serious problems, it might be possible to adopt
-the \XeTeX\ design.
+issue an error message. In the other direction \XeTeX\ will again raise an error.
+\HiTeX\ will ignore the difference for non positive values because the semantics for zero or neagtive values is the same;
+bit it will issue a warning for positive values. By testing the flag bit, it is possible to find out 
+whether the value belongs to a \ctl{delcode} or \ctl{Udelcode}.
 
 \enditemize
 

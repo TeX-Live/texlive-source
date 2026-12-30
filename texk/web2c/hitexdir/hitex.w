@@ -413,7 +413,7 @@ known as `\Prote'.
    /*printed when \Prote\ starts*/
 @#
 
-@d HITEX_REVISION "1"
+@d HITEX_REVISION "2"
 @d HITEX_VERSION HINT_VERSION_STRING "." HITEX_REVISION
 
 
@@ -4846,11 +4846,11 @@ registers.
 @d box(A) equiv(box_base+A)
 @d cur_font equiv(cur_font_loc)
 @d fam_fnt(A) equiv(math_font_base+A)
-@d cat_code(A) ((A)<0x100?equiv(cat_code_base+A):utf_get_data(A,Ucat))
-@d lc_code(A) ((A)<0x100?equiv(lc_code_base+A):utf_get_data(A,Ulc))
-@d uc_code(A) ((A)<0x100?equiv(uc_code_base+A):utf_get_data(A,Uuc))
-@d sf_code(A)  ((A)<0x100?equiv(sf_code_base+A):utf_get_data(A,Usf))
-@d math_code(A) ((A)<0x100?equiv(math_code_base+A):utf_get_data(A,Umath))
+@d cat_code(A) ((A)<0x100?equiv(cat_code_base+A):utf_get_cat(A))
+@d lc_code(A) ((A)<0x100?equiv(lc_code_base+A):utf_get_lc(A))
+@d uc_code(A) ((A)<0x100?equiv(uc_code_base+A):utf_get_uc(A))
+@d sf_code(A)  ((A)<0x100?equiv(sf_code_base+A):utf_get_sf(A))
+@d math_code(A) ((A)<0x100?equiv(math_code_base+A):utf_get_math(A))
 
 @<Put each...@>=
 primitive("output", assign_toks, output_routine_loc);
@@ -4940,7 +4940,7 @@ for (k=0xC0;k<=0xDE;k++)
 equiv(lc_code_base+0xDF)=0xDF; equiv(uc_code_base+0xDF)=0xDF;
 equiv(lc_code_base+0xFF)=0xFF; equiv(uc_code_base+0xFF)=0x178;
 #if 0
-utf_set_data(0x2019,Ulc,0x2019); /*U+2019 RIGHT SINGLE QUOTATION MARK is used in hyphenation patterns*/
+utf_set_lc(0x2019,0x2019); /*U+2019 RIGHT SINGLE QUOTATION MARK is used in hyphenation patterns*/
 #endif
 
 
@@ -5096,7 +5096,7 @@ that will be defined later.
 @d del_code_base (count_base+256) /*256 delimiter code mappings*/
 @d dimen_base (del_code_base+256) /*beginning of region 6*/
 @#
-@d del_code(A) ((A)<0x100?eqtb[del_code_base+A].i:utf_get_data(A,Udel))
+@d del_code(A) ((A)<0x100?eqtb[del_code_base+A].i:utf_get_del(A))
 @d count(A) eqtb[count_base+A].i
 @d int_par(A) eqtb[int_base+A].i /*an integer parameter*/
 @d pretolerance int_par(pretolerance_code)
@@ -8928,14 +8928,18 @@ else if (m==del_code_base)
    }
 }
 else if (m==utf_del_code_num_base || m==utf_del_code_base)
-{ if (c>=0 && !(c & Udelcode_flag))
-  {
+{ if (c>0)
+  { if (!(c & Udelcode_flag))
+    {
 #if 1 /*XeTeX has no warning here*/
-    print_nl("Warning: Using \\Udelcodenum to retrieve \\delcodenum value.");
-    print_int(c);print_ln();
+      print_nl("Warning: Using \\Udelcodenum to retrieve \\delcodenum value: ");
+      print_hex(c);print_ln();
 #endif
+    }
+#if 0  /*we keep the flag to be able to tell a Udelcode from a delcode after retrieving it*/
+   c=c&~Udelcode_flag;
+#endif   
   }
-  c=c&~Udelcode_flag;
 }
 scanned_result(c,int_val);
 }
@@ -20648,13 +20652,12 @@ absent from the font, we will simply use the other, without shifting.
 @<Declare act...@>=
 static void make_accent(void)
 {@+double s, @!t; /*amount of slant*/
-pointer @!p, @!q=null, @!r; /*character, box, and kern nodes*/
+pointer @!p, @!q, @!r; /*character, box, and kern nodes*/
 internal_font_number @!af, @!bf; /*relevant fonts*/
 uint32_t bchr, achr;
 scaled @!a, @!aa=0, @!ah=0, @!ad=0, @!h, @!d=0, @!x, @!w, @!delta; /*heights and widths, as explained above*/
 scan_char_num();af=cur_font;
-if(IS_X_FONT(af) && (
-x_font[af]->feature_bits&tacc_bit))
+if(IS_X_FONT(af) && (x_font[af]->feature_bits&tacc_bit))
   @<Translate \TeX\ codes of accents to UTF codes@>@;
 achr=cur_val;
 do_assignments();@/
@@ -20663,6 +20666,8 @@ if (bf!=null_font)
 { @<Try to create a composite UTF codepoint and return@>@;
   q=new_character(bf,bchr);
 }
+else
+  q=null;
 p=new_character(af, achr);
 if (p!=null)
   {@+x=x_height(af);s=slant(af)/float_constant(65536);
@@ -22962,17 +22967,7 @@ primitive("uppercase", case_shift, uc_code_base);
 case case_shift: if (chr_code==lc_code_base) print_esc("lowercase");
   else print_esc("uppercase");@+break;
 
-@ To construct a lower- or uppercase token for a given token,
-active characters need special care. As long as characters had
-only 8 bits, just adding the character code to the |active_base|
-would give the right entry into |eqtb| and adding the |cs_token_flag|
-would give the right token, with a separate hash table for
-``large'' active characters the conversion is no so simple ...
-So we have to do something here.
-
-
-@<Declare act...@>=
-
+@ @<Declare act...@>=
 static void shift_case(void)
 {@+pointer b; /*|lc_code_base| or |uc_code_base|*/
 pointer @!p; /*runs through the token list*/
@@ -22987,8 +22982,16 @@ back_list(link(def_ref));free_avail(def_ref); /*omit reference count*/
 }
 
 @ When the case of a |chr_code| changes, we don't change the |cmd|.
-We also change active characters, using the fact that
-|cs_token_flag+active_base| is a multiple of~256.
+We also change active characters. With a separate hash table
+for ``large'' character codes, using the fact that
+|cs_token_flag+active_base| is a multiple of~256 is no longer
+sufficient.
+Since the position in |eqtb| is the same as the position in
+|active_hash| the character code for position |c| is simply in
+|active_hash[c]|. To obtain a valid location in |eqtb| for the
+shifted character code, it is necessary to look up a the shifted
+character code in the hash table which possibly inserts a new value
+in the table.
 @^data structure assumptions@>
 
 @<Change the case of the token in |p|, if a change is appropriate@>=
@@ -23022,24 +23025,18 @@ if (t < cs_token_flag+single_base)
   { int d;
     c =t-cs_token_flag;
     if (c<active_hash_base) /*small character code*/
-    { c=c-active_base;/*the character*/
-      if (b==lc_code_base)
-        d = lc_code(c);
-      else
-        d = uc_code(c);
-    }
+      c=c-active_base;/*the character*/
     else /*large character code*/
-    { c=active_hash[c];
-      if (b==lc_code_base)
-        d = lc_code(c);
-      else
-        d = uc_code(c);
-    }
+      c=active_hash[c]; /*the character*/
+    if (b==lc_code_base)
+      d = lc_code(c);
+    else
+      d = uc_code(c);
     if (d!=0)
     { if (d<utf8_single_size)
-        d=d+active_base;
+        d=d+active_base; /*the position in |eqtb|*/
       else
-        d=active_lookup(d);
+        d=active_lookup(d);  /*the position in |eqtb|*/
       info(p)=cs_token_flag+d;
     }
   }
@@ -23501,43 +23498,99 @@ k=k+x;
 So only the variable part needs to be dumped here.
 It consists of two parts: an array of list heads, where we hope that most of them are zero;
 and an array of list elements, which are mostly at the begining of the array.
-We start by dumping the nozero elements of the list heads packing two of them into one
-memory word.
-
-
+Dumping the |ulists| array is simple. The meta-information in in ulists[0] and each element
+is a single memory word. Elements above |ulists_max| are not used.
+The two |uheads| are dumped using the |dump_uheads| function.
+   
 @<Dump the UTF character information@>=
-{ memory_word m;
-  int i;
-  for (k=0; k<=ulists_max;k++)
-    dump_wd(ulists[k]);
-  i=0;
-  for (k=0;k<0x100;k++)
-  { if (uheads[k]!=0)
-    { if ((i&1)==0) {m.hh.b0=k; m.hh.b1=uheads[k];}
-      else  {m.hh.b2=k; m.hh.b3=uheads[k]; dump_wd(m);}
-      i++;
-     }
+{ int i;
+  for (i=0; i<=ulists_max;i++)
+    dump_wd(ulists[i]);
+  print_ln(); print_int(ulists_max); print(" utf infos out of "); print_int(ulist_size);
+  i=dump_uheads(uheads_lo);
+  print_ln(); print_int(i); print(" utf heads lo out of "); print_int(uheads_size);
+  i=dump_uheads(uheads_hi);
+  print_ln(); print_int(i); print(" utf heads hi out of "); print_int(uheads_size);
+}
+  
+@ We can pack four values of the |uheads| array into a single memory word and dump it. The function returns the number of nonzero values dumped.
+
+@<Auxiliar functions@>=
+int dump_uheads(Upointer *uheads)
+{ int i,k;
+  memory_word m;
+  i=k=0;
+  while(i<uheads_size)
+  { Upointer p;
+    @<put the value at |uheads[i]| into |p| and advance |i|@>@;
+    m.hh.b0=p;
+    @<put the value at |uheads[i]| into |p| and advance |i|@>@;
+    m.hh.b1=p;
+    @<put the value at |uheads[i]| into |p| and advance |i|@>@;
+    m.hh.b2=p;
+    @<put the value at |uheads[i]| into |p| and advance |i|@>@;
+    m.hh.b3=p;
+    dump_wd(m);
   }
-  if ((i&1)!=0) {m.hh.b2=0; m.hh.b3=0; dump_hh(m.hh);}
-  print_ln(); print_int(i); print(" utf list heads out of "); print_int(uheads_size);
-  print_ln(); print_int(ulists_max-1); print(" utf infos out of "); print_int(ulist_size-1);
+  return k;
 }
 
-@ Undumping goes the other way arround.
+@  The |uheads| arrays contain pointers to the |ulists| array and therefore the values
+are in the range 0 to |ulist_size-1|. The values are unique except that zero is used
+to indicate an empty list, and we expect (or may be hope) to find many zeros values.
+So \HiTeX\ will compress sequences of zeros by storing a sequence of $n$ zeros as $|ulist_size|+n$. 
+
+@<put the value at |uheads[i]| into |p| and advance |i|@>=
+if (i>=uheads_size) p=0; /*add padding*/
+else if (uheads[i]!=0)
+{  p=uheads[i++]; k++;}
+else {
+  p=ulist_size;i++;
+  while (i<uheads_size && uheads[i]==0)
+  { p++; i++;}
+}
+
+@ Undumping goes the other way arround. We undump ulists[0] first to make sure that
+|ulists_max| is initialized before we enter the loop.
 @<Undump the UTF character information@>=
-{ memory_word m={0};
-  for (k=0; k<=ulists_max;k++)
-    undump_wd(ulists[k]);
-  for (k=0;k<uheads_used;k++)
-  { if ((k&1)==0)
-    { undump_wd(m); uheads[m.hh.b0] = m.hh.b1; }
-    else
-      uheads[m.hh.b2] = m.hh.b3;
+{ int i;
+  undump_wd(ulists[0]);
+  for (i=1; i<=ulists_max;i++)
+    undump_wd(ulists[i]);
+  undump_uheads(uheads_lo);
+  undump_uheads(uheads_hi);
+}
+
+@
+@<Auxiliar functions@>=
+void undump_uheads(Upointer *uheads)
+{ int i;
+  memory_word m;
+  i=0;
+ while(i<uheads_size)
+  { Upointer p;
+    undump_wd(m);
+    p=m.hh.b0;
+    @<put the value |p| at |uheads[i]| and advance |i|@>@;
+    p=m.hh.b1;
+    @<put the value |p| at |uheads[i]| and advance |i|@>@;
+    p=m.hh.b2;
+    @<put the value |p| at |uheads[i]| and advance |i|@>@;
+    p=m.hh.b3;
+    @<put the value |p| at |uheads[i]| and advance |i|@>@;
   }
 }
-print_ln();print_int(uheads_used);print_char('/');print_int(ulists_max);
-print(" UTF character heads/infos out of ");
-print_int(uheads_size);print_char('/');print_int(ulist_size);
+
+@ 
+@<put the value |p| at |uheads[i]| and advance |i|@>=
+
+{ if (p>=ulist_size)
+    do
+    { uheads[i++]=0; p--;
+    }  while (p>=ulist_size);
+  else if (p>0)  
+    uheads[i++]=p;
+}
 
 @ A different scheme is used to compress the hash table, since its lower
 region is usually sparse. When |text(p)!=0| for |p <= hash_used|, we output
@@ -23909,13 +23962,13 @@ if (log_opened)
     param_size,
     buf_size,
     save_size );
-  wlog_ln(" %d/%d utf block/info records out of %d/%d",
-    utf_b_used, utf_i_used, 0x100, 0x100);
-  wlog_ln(" %d UTF heads used out of %d",
-    uheads_used,  uheads_size);
-  wlog_ln(" %d UTF infos used out of %d",
-     ulists_used, ulist_size);
+ { int i,k,j;
+   for (i=k=0;i<uheads_size;i++) if (uheads_lo[i]!=0) k++;
+   for (i=j=0;i<uheads_size;i++) if (uheads_hi[i]!=0) j++;
+   wlog_ln(" %d/%d/%d UTF infos used out of %d/%d/%d",
+     k,j,ulists_max, uheads_size,uheads_size,ulist_size);
   }
+}
 
 @ We get to the |final_cleanup| routine when \.{\\end} or \.{\\dump} has
 been scanned and |its_all_over|\kern-2pt.
@@ -34951,14 +35004,14 @@ The following function requires both parameters to deliver the requested result.
  { b=utf_lower_base(b);
    return equiv(b+i);
  }
- else if (b==utf_cat_code_base) return utf_get_data(i,Ucat);
- else if (b==utf_lc_code_base) return utf_get_data(i,Ulc);
- else if (b==utf_uc_code_base) return utf_get_data(i,Uuc);
- else if (b==utf_sf_code_base) return utf_get_data(i,Usf);
- else if (b==utf_math_code_base) return utf_get_data(i,Umath);
- else if (b==utf_math_codenum_base) return utf_get_data(i,Umath);
- else if (b==utf_del_code_base) return utf_get_data(i,Udel);
- else if (b==utf_del_code_num_base) return utf_get_data(i,Udel);
+ else if (b==utf_cat_code_base) return utf_get_cat(i);
+ else if (b==utf_lc_code_base) return utf_get_lc(i);
+ else if (b==utf_uc_code_base) return utf_get_uc(i);
+ else if (b==utf_sf_code_base) return utf_get_sf(i);
+ else if (b==utf_math_code_base) return utf_get_math(i);
+ else if (b==utf_math_codenum_base) return utf_get_math(i);
+ else if (b==utf_del_code_base) return utf_get_del(i);
+ else if (b==utf_del_code_num_base) return utf_get_del(i);
  else return 0;
 }
 
@@ -35052,13 +35105,13 @@ static void utf_unsave(pointer p)
   e= save_stack[save_ptr].i;
   cp=p&utf_cp_mask;
   p=p&utf_base_mask;
-  if (p==utf_cat_code_base) utf_set_data(cp,Ucat,e);
-  else if (p==utf_lc_code_base) utf_set_data(cp,Ulc,e);
-  else if (p==utf_uc_code_base) utf_set_data(cp,Uuc,e);
-  else if (p==utf_sf_code_base) utf_set_data(cp,Usf,e);
-  else if (p==utf_del_code_num_base) utf_set_data(cp,Udel,e);
-  else if (p==utf_del_code_base) utf_set_data(cp,Udel,e);
-  else if (p==utf_math_codenum_base) utf_set_data(cp,Umath,e);
+  if (p==utf_cat_code_base) utf_set_cat(cp,e);
+  else if (p==utf_lc_code_base) utf_set_lc(cp,e);
+  else if (p==utf_uc_code_base) utf_set_uc(cp,e);
+  else if (p==utf_sf_code_base) utf_set_sf(cp,e);
+  else if (p==utf_del_code_num_base) utf_set_del(cp,e);
+  else if (p==utf_del_code_base) utf_set_del(cp,e);
+  else if (p==utf_math_codenum_base) utf_set_math(cp,e);
 }
 
 static void utf_global(pointer p)
@@ -35075,13 +35128,13 @@ static void utf_global(pointer p)
 static void utf_define(pointer p,int cp, int e,bool g)
 { if (g) assign_trace(p,"globally changing")@;
   else assign_trace(p,"changing")@;
-  if (p==utf_cat_code_base) e=utf_set_data(cp,Ucat,e);
-  else if (p==utf_lc_code_base) e=utf_set_data(cp,Ulc,e);
-  else if (p==utf_uc_code_base) e=utf_set_data(cp,Uuc,e);
-  else if (p==utf_sf_code_base) e=utf_set_data(cp,Usf,e);
-  else if (p==utf_del_code_num_base) e=utf_set_data(cp,Udel,e);
-  else if (p==utf_del_code_base) e=utf_set_data(cp,Udel,e);
-  else if (p==utf_math_codenum_base) e= utf_set_data(cp,Umath,e);
+  if (p==utf_cat_code_base) e=utf_set_cat(cp,e);
+  else if (p==utf_lc_code_base) e=utf_set_lc(cp,e);
+  else if (p==utf_uc_code_base) e=utf_set_uc(cp,e);
+  else if (p==utf_sf_code_base) e=utf_set_sf(cp,e);
+  else if (p==utf_del_code_num_base) e=utf_set_del(cp,e);
+  else if (p==utf_del_code_base) e=utf_set_del(cp,e);
+  else if (p==utf_math_codenum_base) e= utf_set_math(cp,e);
   if (g) utf_global(p+cp);
   else utf_save(p,cp,e);
   assign_trace(p,"into")@;@/
@@ -35313,21 +35366,12 @@ static uint32_t utf_uccode(uint32_t i);
 static uint16_t utf_sfcode(uint32_t i);
 static int utf_delcode(uint32_t i);
 static uint32_t utf_mathcode(uint32_t i);
-static int utf_set_data(uint32_t cp, Utype t, int v);
-#if 0 /*no longer used*/
-static uint32_t utf_set_catcode(uint32_t i, uint8_t cat);
-static uint32_t utf_set_lccode(uint32_t i, uint32_t lc);
-static uint32_t utf_set_uccode(uint32_t i, uint32_t uc);
-static uint32_t utf_set_sfcode(uint32_t i, uint16_t sf);
-static uint32_t utf_set_delcode(uint32_t i, uint32_t dc);
-static uint32_t utf_set_mathcode(uint32_t i, uint32_t mc);
-#endif
 static void utf_unsave(pointer p);
 static int utf_lookup(pointer b, int i );
 static void utf_define(pointer p,int c,int e,bool g);
 static pointer utf_lower_base(pointer p);
 static pointer utf_raise_base(pointer p);
-static int utf_b_used, utf_i_used, utf_unsave_list;
+static int utf_unsave_list;
 static scaled x_char_advance(internal_font_number g, int c);
 static scaled x_char_height(internal_font_number g, int c);
 static scaled x_char_depth(internal_font_number g, int c);
@@ -38314,8 +38358,9 @@ the biggest accent that is less or equal to |w|.
 
 @<Switch to a larger OpenType accent if available and appropriate@>=
 { unsigned int n,j;
-  hb_codepoint_t gid, nominal_gid, best_gid=0;
+  hb_codepoint_t gid, nominal_gid, best_gid;
   scaled best_a=0;
+  best_gid=0;
   if (x_glyph(f,c, &gid))
   { n=0;
     nominal_gid=gid;
@@ -38675,40 +38720,14 @@ static MathMapping mapping_from_string(char * id, int s)
 }
 
 @ It seems that the assignment of Umathcode does not follow a strict standard.
-For example in the \LaTeX\ setup for unicode math provides for the assignment
+For example, the \LaTeX\ setup for unicode math provides for the assignment
 of variable family numbers to groups of characters.
-So in addition to the big mostly static  table that provides standard information about
-all unicode characters, like for example the lower-case and upper-case codes
+So in addition to the big mostly static table that provides standard information about
+all unicode characters, like for example the lower-case and upper-case codes,
 which hardly even change, we need a method to store and delete new values
 at run time. The method implemented below can be used for all data items
-stored in the ``big'' table and should render changes to it unnecessary.
+stored in the ``big'' table and render changes to it unnecessary.
 
-The main function is |utf_get_data|. It has the parameters |cp|, the utf codepoint |cp|,
-and |t| the type of data requested. It will search a small, dynamic table and
-return the value found there or otherwise return the default value from the big,
-static table.
-
-@<Types in the outer block@>=
-typedef enum {
-Ucat,Ulc,Uuc,Umath,Udel,Usf
-} Utype;
-
-
-@ @<Auxiliar functions@>=
-static int utf_get_data(uint32_t cp, Utype t)
-{ int w;
-  @<Search the dynamic utf table and return the data if found@>@;
-  switch (t)
-  { case Ucat:  w = utf_catcode(cp); break;
-    case Ulc:   w = utf_lccode(cp); break;
-    case Uuc:   w = utf_uccode(cp); break;
-    case Umath: w = utf_mathcode(cp); break;
-    case Udel:  w = utf_delcode(cp); break;
-    case Usf:   w = utf_sfcode(cp); break;
-    default:    w=0; break;
-  }
-  return w;
-}
 
 @ The dynamic table is organized as an array of 256 linked lists.
 The low 8 bits of the given utf codepoint are used as index into the array
@@ -38717,22 +38736,37 @@ data for all code points that share the same low eight bits. As a consequence
 the list elements need to store only the high 13 bits of the 21 bit codepoint.
 
 The dynamic table should not get too full to be efficient. It performs
-best when it is almost empty. But searching linked list is still quite
-fast as long as the lists are as short as may be only 5 to 10 elements.
-Under this assumption, 16 bit links should be sufficient. Since we need to test
-the 13 high bits together with the value of |t| indicating the type of data stored,
-we limit |t| to the values 0 to 7 (3 bit) and pack it into a 16 bit key value.
+best when it is almost empty. Efficiency is most important for catcode,
+uccode, lccode, and sfcode. These are also less likely to change. Therefore
+we use a separate table of list heads |uheads_lo| for type |t<Udel| and
+the table |uheads_hi| for |t>=Udel|.
+
+@<Types in the outer block@>=
+typedef enum {
+Ucat,Ulc,Uuc,Usf,Udel,Umath
+} Utype;
+
+@ Searching linked lists is still quite
+fast as long as the lists are short: may be only 5 to 10 elements.
+Under this assumption, 16 bit links should be sufficient.
+
+Since we need to test the 13 high bits together with the value
+of |t| indicating the type of data stored,
+we limit |t| to the values 0 to 7 (3 bit) and pack it with the high bits
+into a 16 bit key value.
 These two fields are complemented by a 32 bit data value.
 This looks familiar. \HiTeX\ uses a simple |memory_word| to represent the list items
 
 @d ulist_data hh.lh
 @d ulist_key  hh.b2
 @d ulist_next hh.b3
-@d ulist_size 5000
-@d uheads_size 0x100 /*for the low 8bits*/
+@d ulist_size 1024
+@d uheads_bits 8
+@d uheads_size (1<<uheads_bits) /*for the low 8bits*/
+@d uheads_mask (uheads_size-1)
 
 @<Global...@>=
-static Upointer uheads[uheads_size]={0};
+static Upointer uheads_lo[uheads_size]={0}, uheads_hi[uheads_size]={0};
 static memory_word ulists[ulist_size]={0};
 
 @ @<Types in the outer block@>=
@@ -38740,35 +38774,98 @@ typedef quarterword Upointer, Ukey, Uindex;
 
 @ Now here is the simple lookup algorithm.
 
-@d uindex(A) ((A)&0xFF)
-@d ukey(A,B) ((((A)>>8)|((B)<<13))&0xFFFF)
+@d uindex(A) ((A)&uheads_mask)
+@d ukey(A,B) ((((A)>>uheads_bits)|((B)<<(21-uheads_bits)))&0xFFFF)
 
-@<Search the dynamic utf table and return the data if found@>=
-{ Upointer p= uheads[uindex(cp)];
-  Ukey k=ukey(cp,t);
+@<Search list |p| for key |k| and if found return the data@>=
   while (p!=0)
   { if (ulists[p].ulist_key==k)
       return ulists[p].ulist_data;
     else
       p= ulists[p].ulist_next;
    }
+
+@ The main functions are |utf_get_|\dots. They have the utf codepoint |cp| as
+parameter. They search a small, dynamic table and
+return the value found there or otherwise return the default value from the big,
+static table.
+
+
+@ @<Auxiliar functions@>=
+static int utf_get_cat(uint32_t cp)
+{ Upointer p= uheads_lo[uindex(cp)];
+  Ukey k=ukey(cp,Ucat);
+  @<Search list |p| for key |k| and if found return the data@>@;
+   return utf_catcode(cp);
 }
 
-@ The table defined above is initialy empty, and it is only of use if
-it is possible to add values to the table. To allocate new list elements
+static int utf_get_lc(uint32_t cp)
+{ Upointer p= uheads_lo[uindex(cp)];
+  Ukey k=ukey(cp,Ulc);
+  @<Search list |p| for key |k| and if found return the data@>@;
+   return utf_lccode(cp);
+
+}
+
+static int utf_get_uc(uint32_t cp)
+{ Upointer p= uheads_lo[uindex(cp)];
+  Ukey k=ukey(cp,Uuc);
+  @<Search list |p| for key |k| and if found return the data@>@;
+   return utf_uccode(cp);
+}
+
+static int utf_get_sf(uint32_t cp)
+{ Upointer p= uheads_lo[uindex(cp)];
+  Ukey k=ukey(cp,Usf);
+  @<Search list |p| for key |k| and if found return the data@>@;
+   return utf_sfcode(cp);
+}
+
+static int utf_get_del(uint32_t cp)
+{ Upointer p= uheads_hi[uindex(cp)];
+  Ukey k=ukey(cp,Udel);
+  @<Search list |p| for key |k| and if found return the data@>@;
+   return utf_delcode(cp);
+}
+
+static int utf_get_math(uint32_t cp)
+{ Upointer p= uheads_hi[uindex(cp)];
+  Ukey k=ukey(cp,Umath);
+  @<Search list |p| for key |k| and if found return the data@>@;
+   return utf_mathcode(cp);
+}
+
+@ The tables defined above are initialy empty, and it is necessesary
+to add values to the table. To allocate new list elements
 there are the usual two methods: There is a free list from which you can take
 a new element, and if the free list is empty there is a whole range
 of empty elements from |ulists_max+1| to |ulist_size-1|.
 
 @d ulists_free ulists[0].hh.b0
 @d ulists_max  ulists[0].hh.b1
-@d ulists_used ulists[0].hh.b2
-@d uheads_used ulists[0].hh.b3
 
+@ Allocation might not be necessary if there
+is a the given key already in the table.
+It is then simple to replace the old value by the new value.
 
-@<Add value |v| of type |t| for codepoint |cp|@>=
+@<Try to update an existing key and return its value@>=
+p= uheads[i];
+while (p!=0)
+{ if (ulists[p].ulist_key==k)
+  { int w = ulists[p].ulist_data;
+    ulists[p].ulist_data=v;
+    return w;
+  }
+  else p= ulists[p].ulist_next;
+}
+
+@ After checking for an existing key, we allocate a new list element and add
+it to the top of the list.
+
+@<Auxiliar functions@>=
+static int utf_update_key(Ukey k,Uindex i, Upointer *uheads, int v, int w)
 { Upointer p;
-  Uindex i;
+  @<Try to update an existing key and return its value@>@;
   p=ulists_free;
   if (p!=0) /*allocate from free list*/
     ulists_free=ulists[p].ulist_next;
@@ -38777,52 +38874,37 @@ of empty elements from |ulists_max+1| to |ulist_size-1|.
     p=ulists_max;
   }
   else
-  { /*dumping the dynamic table*/
-#if 0
-    int i;
-    for (i=1;i<ulist_size;i++)
-      fprintf(stderr,"key=0x%x, type=%d, data==0x%x\n",
-          i+((ulists[i].ulist_key&0x1FFF)<<8),
-	  (ulists[i].ulist_key>>13)&7,
-	  ulists[i].ulist_data);
-#endif	  
     overflow("UTF dynamic table", ulist_size);
-  }  
-#ifdef STAT
-  ulists_used++;
-#endif
   ulists[p].ulist_data=v;
-  ulists[p].ulist_key=ukey(cp,t);
-  i=uindex(cp);
-  ulists[p].ulist_next=uheads[i];
-  if (uheads[i]==0) uheads_used++;
+  ulists[p].ulist_key=k;
+  ulists[p].ulist_next=uheads[i];  
+  if (uheads[i]==0) uheads[(1<<uheads_bits)]++;
   uheads[i]=p;
+  return w;
 }
 
+@ The reverse of adding a value is deleting a value.  The following
+code actually deletes only the first occurence of a key |k|. So the
+linked list could be used as a value stack. Currently this is not the
+case. There should be at all times at most element for any key in a
+list.
 
-@ The reverse of adding a value is deleting a value.
-The following code actually deletes only the first occurence of a
-value of type |t| for the codepoint |cp|. So the linked list could be
-used as a value stack. Currently this is not the case. There should be
-at all times at most one value of type |t| for codepoint |cp| in the table.
+The function returns the previous value for the key.  If the key is
+found, the associated date is the old value; otherwise it is the value
+|w| from the gobal table.
 
-@<Delete value of type |t| for codepoint |cp| and |return| it@>=
+
+@<Auxiliar functions@>=
+static int utf_delete_key(Ukey k,Uindex i, Upointer *uheads, int w)
 { Upointer p,*q;
-  Uindex i;
-  Ukey k;
-  i=uindex(cp);
   q=&(uheads[i]);
   p=*q;
-  k=ukey(cp,t);
   while (p!=0)
   { if (ulists[p].ulist_key==k)
     { *q=ulists[p].ulist_next;
-      if (uheads[i]==0) uheads_used--;
+      if (uheads[i]==0) uheads[1<<uheads_bits]--;
       ulists[p].ulist_next=ulists_free; /*deallocate to free list*/
       ulists_free=p;
-#ifdef STAT
-      ulists_used--;
-#endif
       return ulists[p].ulist_data;
     }
     else
@@ -38830,50 +38912,71 @@ at all times at most one value of type |t| for codepoint |cp| in the table.
       p=*q;
     }
   }
+  return w;
 }
 
-@ Allocation or deallocation might not be necessary if there
-is a value of type |t| for codepoint |cp| already in the table.
-It is then simple to replace the old valu by the new value.
 
-@<If possible replace a value of type |t| for codepoint |cp| and |return| it@>=
-{ Upointer p= uheads[uindex(cp)];
-  Ukey k=ukey(cp,t);
-  while (p!=0)
-  { if (ulists[p].ulist_key==k)
-    { int w = ulists[p].ulist_data;
-      ulists[p].ulist_data=v;
-      return w;
-    }
-    else p= ulists[p].ulist_next;
-  }
+@ The generic way to set a value |v| for code point |cp|
+in the dynamic table is as follows:
+compute the value |w| from the global table. If the new value |v|
+is equal to the global value |w| it is sufficient to delete an
+existing value form the dynamic table.
+Otherwise it is necessary to have a key with the new value in the dynamic table.
+This means either updating an existing key or adding a new key.
+In all cases the code returns the previous value for the codepoint.
+
+@<Set value |v| for |cp| in table |uheads|@>=
+{ Uindex i=uindex(cp);
+  if (v==w)
+    return utf_delete_key(k,i,uheads,w);
+  else
+    return utf_update_key(k, i, uheads, v, w);
 }
 
-@ The function |utf_set_data| provides the desired functionality.
-If the value |v| of type |t| is the default value for codepoint |cp|,
-it will delete any other value from the dynamic table.
-Otherwise, it will try to set an existing value to the new value.
-And if no existing value is found, it will add the value to the table.
+@ Using the generic code above we define separate functions for each
+type of data.
 
 @<Auxiliar functions@>=
-static int utf_set_data(uint32_t cp, Utype t, int v)
-{ int w;
-  switch(t)
-  { case Ucat:  w = utf_catcode(cp); break;
-    case Ulc:   w = utf_lccode(cp); break;
-    case Uuc:   w = utf_uccode(cp); break;
-    case Umath: w = utf_mathcode(cp); break;
-    case Udel:  w = utf_delcode(cp); break;
-    case Usf:   w = utf_sfcode(cp); break;
-    default:    w=0; break;
-  }
-  if (v==w)
-  { @<Delete value of type |t| for codepoint |cp| and |return| it@>@;
-    return w;
-  }
-  @<If possible replace a value of type |t| for codepoint |cp| and |return| it@>@;
-  @<Add value |v| of type |t| for codepoint |cp|@>@;
-  return w;
+static int utf_set_cat(uint32_t cp, int v)
+{ Ukey k=ukey(cp,Ucat);
+  Upointer *uheads=uheads_lo;
+  int w=utf_catcode(cp);
+  @<Set value |v| for |cp| in table |uheads|@>@;
+}
+
+static int utf_set_lc(uint32_t cp, int v)
+{ Ukey k=ukey(cp,Ulc);
+  Upointer *uheads=uheads_lo;
+  int w=utf_lccode(cp);
+  @<Set value |v| for |cp| in table |uheads|@>@;
+}
+
+static int utf_set_uc(uint32_t cp, int v)
+{ Ukey k=ukey(cp,Uuc);
+  Upointer *uheads=uheads_lo;
+  int w=utf_uccode(cp);
+  @<Set value |v| for |cp| in table |uheads|@>@;
+}
+
+static int utf_set_sf(uint32_t cp, int v)
+{ Ukey k=ukey(cp,Usf);
+  Upointer *uheads=uheads_lo;
+  int w=utf_sfcode(cp);
+  @<Set value |v| for |cp| in table |uheads|@>@;
+}
+
+static int utf_set_del(uint32_t cp, int v)
+{ Ukey k=ukey(cp,Udel);
+  Upointer *uheads=uheads_hi;
+  int w=utf_delcode(cp);
+  @<Set value |v| for |cp| in table |uheads|@>@;
+}
+
+static int utf_set_math(uint32_t cp, int v)
+{ Ukey k=ukey(cp,Umath);
+  Upointer *uheads=uheads_hi;
+  int w=utf_mathcode(cp);
+  @<Set value |v| for |cp| in table |uheads|@>@;
 }
 
 

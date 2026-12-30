@@ -1,3 +1,9 @@
+2026-12-30   Martin Ruckert <martin.ruckert@hm.edu>
+	* hitex.w Incrementing the revision number to 2
+	* hitex.w Rewriting the code to set UTF character info
+	* hitex.w Rewriting dumping and undumping of UTF character info
+	* hitex.w Retaing the Udelcode flag when reading an Udelcode
+
 2026-12-12   Martin Ruckert <martin.ruckert@hm.edu>
 	* hitex.w Fixing compilation error and warnings
 
@@ -7,7 +13,7 @@
 2026-12-9   Martin Ruckert <martin.ruckert@hm.edu>
 	* hitex.w Fixing missing italic corrections on OT math
 
-	2026-12-8   Martin Ruckert <martin.ruckert@hm.edu>
+2026-12-8   Martin Ruckert <martin.ruckert@hm.edu>
 	* hitex.am Removing the dependency on libicu
 	* hilatex.ini Adding the temorary firstaid by David Charlisle for fontspec
 	* hitex.w Completing the font maping for unicode math fonts
