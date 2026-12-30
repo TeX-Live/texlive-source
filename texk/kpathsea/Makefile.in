@@ -787,8 +787,8 @@ SUBDIRS = . doc man $(am__append_6)
 #
 # To run a single test:
 # dir=$Work/texk/kpathsea
-# tst=tests/whatever.test
-# make -C $dir check TESTS=$tst keep_testdirs=yes
+# tst=whatever.test
+# make -C $dir check TESTS=tests/$tst keep_testdirs=yes
 #
 EXTRA_DIST = COPYING.LESSERv2 PROJECTS putenv.c bsnl.awk \
 	cnf-to-paths.awk $(TESTS) tests/cnfline/texmf.cnf \
