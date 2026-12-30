@@ -333,7 +333,6 @@ texmf_other_scripts = \
 	aomart/aom-fullref.pl \
 	arara/arara.sh \
 	attachfile2/pdfatfi.pl \
-	authorindex/authorindex \
 	bib2gls/bib2gls.sh \
 	bib2gls/convertgls2bib.sh \
 	bib2gls/datatool2bib.sh \

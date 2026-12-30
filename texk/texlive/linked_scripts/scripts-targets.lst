@@ -49,7 +49,6 @@ texmf-dist/scripts/albatross/albatross.sh albatross
 texmf-dist/scripts/aomart/aom-fullref.pl aom-fullref
 texmf-dist/scripts/arara/arara.sh arara
 texmf-dist/scripts/attachfile2/pdfatfi.pl pdfatfi
-texmf-dist/scripts/authorindex/authorindex authorindex
 texmf-dist/scripts/bib2gls/bib2gls.sh bib2gls
 texmf-dist/scripts/bib2gls/convertgls2bib.sh convertgls2bib
 texmf-dist/scripts/bib2gls/datatool2bib.sh datatool2bib
