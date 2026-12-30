@@ -1,0 +1,35 @@
+#! /bin/sh -vx
+# luaio.test - check that io.output and io.lines cannot write a file
+# that openout_any=p forbids, unless shell escape is fully enabled.
+# Public domain.
+
+BinDir=${BinDir:-.} # ordinarily run from the web2c builddir
+ExeExt=${ExeExt:-}
+_luatex=$BinDir/luatex$ExeExt
+
+# in case we're invoked standalone instead of from make.
+test -z "$srcdir" && srcdir=`cd \`dirname $0\`/.. && pwd` # web2c/
+TEXMFCNF=$srcdir/../kpathsea; export TEXMFCNF # openout_any = p
+
+# openout_any=p forbids writing dot files: io.output and io.lines in
+# write mode must fail for one, while io.output must still work for a
+# permitted name.
+rm -f .luaio-output .luaio-lines luaio.txt
+$_luatex -ini -no-shell-escape -interaction=nonstopmode -jobname=luaio \
+'\catcode123=1 \catcode125=2
+ \directlua{
+   if pcall(io.output, ".luaio-output") then os.exit(3) end
+   if pcall(io.lines, ".luaio-lines", "w") then os.exit(4) end
+   local f = io.output("luaio.txt"); f:write("ok"); io.output(io.stdout)
+   f:close()
+ }
+ \end
+'
+status=$?
+test $status -eq 0 || exit $status
+
+test -f .luaio-output && exit 5
+test -f .luaio-lines && exit 6
+test "`cat luaio.txt`" = ok || exit 7
+
+exit 0

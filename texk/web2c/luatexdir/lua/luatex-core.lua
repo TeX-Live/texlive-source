@@ -8,7 +8,7 @@
 -- }
 
 
-LUATEXCOREVERSION = 1.255 -- we reflect the luatex version where changes happened
+LUATEXCOREVERSION = 1.2719 -- we reflect the luatex version where changes happened
 
 -- This file overloads some Lua functions. The readline variants provide the same
 -- functionality as LuaTeX <= 1.04 and doing it this way permits us to keep the
@@ -61,6 +61,7 @@ if kpseused == 1 and (status.shell_escape ~=1)  then
     local io_open               = io.open
     -- local io_popen              = io.popen -- not need, we  use os.kpsepopen
     local io_lines              = io.lines
+    local io_output             = io.output
 
     local fio_readline          = fio.readline
 
@@ -165,7 +166,9 @@ if kpseused == 1 and (status.shell_escape ~=1)  then
     local function luatex_io_lines(name,how)
         if type(name) == "string" then
             local check = kpse_in_name_ok_silent_extended(name)  
-            local f = check and io_open(name,how or 'r')
+            -- only read: a write mode would create or truncate the file
+            -- without the openout_any check
+            local f = check and io_open(name,how == 'rb' and 'rb' or 'r')
             if f then
                 return function()
                     local l = fio_readline(f)
@@ -181,6 +184,19 @@ if kpseused == 1 and (status.shell_escape ~=1)  then
         else
             return io_lines()
         end
+    end
+
+    -- io.output(name) opens name for writing, so it needs the same
+    -- check as io.open(name,'w')
+    local function luatex_io_output(file)
+        if type(file) == "string" then
+            local f = luatex_io_open(file,'w')
+            if not f then
+                error("patched 'io.output' can't open '" .. file .. "'")
+            end
+            file = f
+        end
+        return io_output(file)
     end
 
     local function luatex_io_readline(f)
@@ -324,6 +340,7 @@ if kpseused == 1 and (status.shell_escape ~=1)  then
     mt.lines = luatex_io_readline
 
     io.open  = luatex_io_open
+    io.output = luatex_io_output
     --io.popen = luatex_io_popen -- not need, we  use os.kpsepopen
     io.popen = os.kpsepopen
 

@@ -1,3 +1,22 @@
+2026-12-30  Norbert Preining  <norbert@preining.info>
+
+	* lua/luatex-core.lua (luatex_io_output): new function; when shell
+	escape is not fully enabled, check io.output(name) like
+	io.open(name,'w'). It used to open any file for writing.
+	(luatex_io_lines): open the file only for reading; a write mode
+	created or truncated it without the openout_any check.
+	* lua/luatex-core.c: regenerated.
+	* luaio.test: new test.
+	* am/luatex.am (luatex_tests): add it.
+	Reported by Melissa Berteau-Rainville.
+        * LuaTeX 1.27.20
+
+2026-12-30 Luigi Scarso <luigi.scarso@gmail.com>
+	
+	* Avoid creating entries in the node properties table when freeing nodes (thanks to Udi Fogiel)
+	* Luatex 1.27.19
+
+
 2026-12-28 Luigi Scarso <luigi.scarso@gmail.com>
 	
 	* Only use the ex-font parameter when family 3 holds a suitable font

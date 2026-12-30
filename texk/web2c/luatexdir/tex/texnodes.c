@@ -1282,18 +1282,30 @@ int lua_properties_use_metatable = 0 ;
 #define lua_properties_set(target) do { \
 } while(0)
 
-/*tex Resetting boils down to nilling. */
+/*tex
+
+    Resetting boils down to nilling. We skip nodes without properties, because
+    |lua_rawseti| creates an entry even when the value is |nil|.
+
+*/
+
+#define lua_properties_reset_entry(target) do { \
+    lua_rawgeti(Luas,-1,target); \
+    if (lua_type(Luas,-1) != LUA_TNIL) { \
+        lua_pushnil(Luas); \
+        lua_rawseti(Luas,-3,target); \
+    } \
+    lua_pop(Luas,1); \
+} while(0)
 
 #define lua_properties_reset(target) do { \
     if (lua_properties_enabled) { \
         if (lua_properties_level == 0) { \
             lua_get_metatablelua_l(Luas,node_properties); \
-            lua_pushnil(Luas); \
-            lua_rawseti(Luas,-2,target); \
+            lua_properties_reset_entry(target); \
             lua_pop(Luas,1); \
         } else { \
-            lua_pushnil(Luas); \
-            lua_rawseti(Luas,-2,target); \
+            lua_properties_reset_entry(target); \
         } \
     } \
 } while(0)

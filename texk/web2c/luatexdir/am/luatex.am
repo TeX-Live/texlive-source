@@ -233,9 +233,9 @@ endif WIN32
 # LuaTeX/LuaJITTeX Tests
 #
 luatex_tests = luatexdir/luatex.test luatexdir/luaimage.test \
-               luatexdir/luaoutputdir.test
-luatexdir/luatex.log luatexdir/luaimage.log luatexdir/luaoutputdir.log: \
-  luatex$(EXEEXT)
+               luatexdir/luaoutputdir.test luatexdir/luaio.test
+luatexdir/luatex.log luatexdir/luaimage.log luatexdir/luaoutputdir.log \
+  luatexdir/luaio.log: luatex$(EXEEXT)
 #
 luahbtex_tests = luatexdir/luatex.test luatexdir/luaimage.test
 luatexdir/luahbtex.log luatexdir/luahbimage.log: luahbtex$(EXEEXT)
@@ -266,4 +266,7 @@ endif LUAJITHBTEX
 EXTRA_DIST += luatexdir/tests/luaimage.tex \
 	tests/1-4.jpg tests/B.pdf tests/basic.tex tests/lily-ledger-broken.png
 DISTCLEANFILES += luaimage.* luajitimage.*
+
+## luaio.test
+DISTCLEANFILES += luaio.* .luaio-*
 
