@@ -2,7 +2,7 @@
 
 # File    : makeglossaries
 # Author  : Nicola Talbot
-# Version : 5.1
+# Version : 5.2
 # Description: simple Perl script that calls makeindex or xindy.
 # Intended for use with "glossaries.sty" (saves having to remember
 # all the various switches)
@@ -31,9 +31,13 @@
 # glossaries-babel.sty, glossaries-polyglossia.sty, glossaries.l2h.
 # Also makeglossaries and makeglossaries-lite.lua.
 
-my $version="5.1 (2026-04-21)";
+my $version="5.2 (2026-12-28)";
 
 # History:
+# v5.2
+#   * Switched from \@gls@extramakeindexopts to \@gls@extramakeindexarg
+#     (Issue identified by Anthropic using Claude ANT-2026-D3EN4K2H.)
+#   * Added escape_arg subroutine.
 # v5.1
 #   * Added check for \@glsmakeindexappname
 # v4.8 - v5.0
@@ -372,8 +376,16 @@ my $foundbib2glsresource = '';
 # v5.1 moved before scan_aux to allow \@glsmakeindexappname to
 # change $makeindexapp
 
-my $xindyapp = ($opt_x ? $opt_x :'xindy');
-my $makeindexapp = ($opt_m ? $opt_m :'makeindex');
+# Options provided via makeglossaries command line switch aren't
+# escaped. (If user has access to command line they can run anything
+# that can successfully be injected.) However they do need to be
+# quoted in case of spaces in the path.
+#
+# This uses quote_if_spaced as the information is supplied via the
+# command line not from the aux file.
+
+my $xindyapp = ($opt_x ? &quote_if_spaced($opt_x) :'xindy');
+my $makeindexapp = ($opt_m ? &quote_if_spaced($opt_m) :'makeindex');
 
 # Check aux file for other glossary types,
 # style file name and various other bits of information.
@@ -417,7 +429,7 @@ my $xdyopts = '';
 # v2.01 replaced 'unless ($opt_L eq "")' with 'if ($opt_L)'
 if ($opt_L)
 {
-  $xdyopts .= " -L $opt_L";
+  $xdyopts .= " -L " . &quote_if_spaced($opt_L);
 }
 
 # save all the general makeindex switches
@@ -463,12 +475,13 @@ if ($opt_g)
 # v2.01 replaced 'unless ($opt_p eq "")' with 'if ($opt_p)'
 if ($opt_p)
 {
-   $mkidxopts .= " -p $opt_p";
+   $mkidxopts .= " -p " . &quote_if_spaced($opt_p);
 }
 
 if ($extramkidxopts)
 {
-  $mkidxopts .= " $extramkidxopts";
+  # if set, this should have already been escaped
+  $mkidxopts .= $extramkidxopts;
 }
 
 # v2.01 replaced 'unless ($opt_s eq "")' with 'if ($opt_s)'
@@ -581,13 +594,13 @@ if ($ext)
 
    if ($usexindy)
    {
-      &xindy("$name.$ext", $outfile, $transcript,$istfile,
+      &xindy("$name.$ext", $outfile, $transcript, $istfile,
         $thislang, $thiscodepage, $xdyopts, $opt_q, $opt_n, $xindyapp);
    }
    else
    {
-      &makeindex("$name.$ext",$outfile,$transcript,$istfile,
-                 $mkidxopts,$opt_q, $opt_n, $makeindexapp, $fixencapclash);
+      &makeindex("$name.$ext", $outfile, $transcript, $istfile,
+                 $mkidxopts, $opt_q, $opt_n, $makeindexapp, $fixencapclash);
    }
 
 
@@ -707,14 +720,14 @@ else
 
       if ($usexindy)
       {
-         &xindy($inputfile,$outfile,$transcript,$istfile,
+         &xindy($inputfile, $outfile, $transcript, $istfile,
                 $language{$type},$codepage{$type},
-                $xdyopts,$opt_q,$opt_n, $xindyapp);
+                $xdyopts, $opt_q, $opt_n, $xindyapp);
       }
       else
       {
          &makeindex($inputfile,$outfile,$transcript,
-                    $istfile,$mkidxopts,$opt_q,$opt_n, $makeindexapp, $fixencapclash);
+                    $istfile, $mkidxopts, $opt_q, $opt_n, $makeindexapp, $fixencapclash);
       }
    }
 }
@@ -744,7 +757,14 @@ sub scan_aux{
 
            unless ($opt_q)
            {
-              print "only processing subset '$glslist'\n";
+              my @glssubset = split /,/, $glslist;
+
+              for (@glssubset)
+              {
+                 $_ = &escape_arg($_);
+              }
+
+              print "only processing subset '", join(', ', @glssubset), "'\n";
            }
         }
         elsif (m/\\\@input\{(.+)\.aux\}/)
@@ -767,7 +787,11 @@ sub scan_aux{
 
            unless ($opt_q)
            {
-              print "added glossary type '$1' ($2,$3,$4)\n";
+              print "added glossary type '", &escape_arg($1),
+                     "' (", &escape_arg($2), ',',
+                     &escape_arg($3),
+                     ',', 
+                     &escape_arg($4), ")\n";
            }
         }
         elsif (m/\\\@glsmakeindexappname\s*\{([^}]*)\}/)
@@ -776,7 +800,7 @@ sub scan_aux{
 
            unless ($opt_m)
            {
-              $makeindexapp = $1;
+              $makeindexapp = &escape_arg($1);
            }
         }
         elsif (m/\\\@istfilename\s*\{([^}]*)\}/)
@@ -803,6 +827,7 @@ sub scan_aux{
            # v1.5 added
            # v2.17 escaped { in regex
 
+           # value will be escaped in xindy subroutine
            $language{$1} = $2;
         }
         elsif (m/\\\@gls\@codepage\s*\{([^}]+)\}\{([^}]*)\}/)
@@ -810,13 +835,30 @@ sub scan_aux{
            # v1.5 added
            # v2.17 escaped { in regex
 
+           # value will be escaped in xindy subroutine
            $codepage{$1} = $2;
         }
-        elsif (m/\\\@gls\@extramakeindexopts\{(.*)\}/)
+        elsif (m/\\\@gls\@extramakeindexopts\{\s*(.*)\}/)
         {
            # v2.19 added
 
-           $extramkidxopts .= $1;
+           my $arg = &escape_arg($1);
+
+           $extramkidxopts .= ' ' . $arg; 
+
+           if ($1 ne $arg)
+           {
+              # only warn if any content has been changed
+              # (allow for rollback that has simply added -g)
+
+              warn "Deprecated \\\@gls\@extramakeindexopts found. Rerun to update aux file and check makeglossaries version matches glossaries.sty version.\n";
+           }
+        }
+        elsif (m/\\\@gls\@extramakeindexarg\{(.*)\}/)
+        {
+           # v5.2 added
+
+           $extramkidxopts .= ' ' . &escape_arg($1);
         }
         elsif (m/\\glsxtr\@resource/)
         {
@@ -848,7 +890,7 @@ sub scan_aux{
               else
               {
                  warn
-                   "Unknown ordering '$ordering'\n",
+                   "Unknown ordering '", &escape_arg($ordering), "'\n",
                    "Assuming word ordering\n" unless ($opt_q);
                  $letterordering = 0;
               }
@@ -868,15 +910,60 @@ sub scan_aux{
 # Issue #129 was specifically about the Lua script but it's
 # likely the same problem would occur with this Perl script given
 # the same version of cmd.exe
+#
+# NB escape_arg should now be used instead of quote_if_spaced for
+# content obtained from the aux file.
 sub quote_if_spaced{
   my ($str) = @_;
 
-  if ($str=~/ /)
+  if ($str=~/\s/)
   {
-     $str = "\"$str\"";
+# v5.2 use double-quotes for Windows and single-quotes otherwise
+     if ($^O=~/Win/)
+     {
+        $str=~s/["[:cntrl:]]//g; # strip double-quotes and control codes
+        $str = "\"$str\"";
+     }
+     else
+     {
+        $str=~s/([[:cntrl:]'\\])/\\$1/g;
+        $str = "'$str'";
+     }
   }
 
   $str;
+}
+
+# v5.2 new
+sub escape_arg{
+  my $arg = shift;
+
+  if ($^O=~/Win/)
+  {
+# Strip control codes and double quotes and then encapsulate with double-quotes if required.
+
+# Percent symbols are awkward as double-quotes will still allow environment variables to be expanded but protecting the 
+# percent symbol with a caret will only work if the content is not double-quoted, which makes escaping awkward.
+# However, there's no reason for percent symbols to be in any of the aux commands provided for makeglossaries[-lite.lua]
+# and the value of environment variables can easily be obtained in restricted mode with kpsewhich.
+# Out of an abundance of caution, strip percent characters as well.
+
+     $arg=~s/["\%\x00]//g;
+
+     if ($arg=~m/[^\w\-\.]/)
+     {
+        $arg = "\"$arg\"";
+     }
+  }
+  else
+  {
+     # Not using quotemeta($arg) to allow limited punctuation ( , - . / ).
+     # Also need to allow for UTF-8 (don't want each octet escaped).
+
+     $arg =~s/([[:cntrl:]\s\x21-\x2C\x3A-\x40\x5B-\x60\x7B-\x7E])/\\$1/g;
+  }
+
+  $arg;
 }
 
 # v2.01 new subroutine run_app added
@@ -890,12 +977,15 @@ sub run_app{
    my $errno = 0;
    my $log = '';
 
+   # v5.2 $appname should have already been escaped if identified in the
+   # aux file or quoted if supplied via command line options.
+
    print "$appname $appargs\n" if ($dontexec or not $quiet);
 
    return if ($dontexec);
 
    # v4.47
-   my $cmdstr = &quote_if_spaced($appname) . " $appargs";
+   my $cmdstr = $appname . " $appargs";
 
    # v2.11 added double-quotes around $appname
    # v2.14 added -k switch
@@ -1051,7 +1141,16 @@ sub run_app{
 sub makeindex{
    my($in,$out,$trans,$ist,$rest,$quiet,$dontexec,$app,$repairencaps) = @_;
 
-   my $args = "$rest -s \"$ist\" -t \"$trans\" -o \"$out\" \"$in\"";
+   # v5.2 $rest should already have been escaped if necessary
+
+   my $args = "$rest -s "
+             . &escape_arg($ist)
+             . " -t "
+             . &escape_arg($trans)
+             . " -o "
+             . &escape_arg($out)
+             . " "
+             . &escape_arg($in);
 
 # v2.01 replaced code with call to &run_app
 
@@ -1452,7 +1551,7 @@ sub xindy{
 
      $language = $languagemap{$language} if ($languagemap{$language});
 
-     $langparam = "-L $language";
+     $langparam = "-L " . &escape_arg($language);
    }
    else
    {
@@ -1579,15 +1678,17 @@ sub xindy{
 
    if ($codepage)
    {
-      $codepageparam = "-C $codepage";
+      $codepageparam = "-C " . &escape_arg($codepage);
    }
 
    $main = join(' ',
       "-I xindy",
-      "-M \"$module\"",
-      "-t \"$trans\"",
-      "-o \"$out\"",
-      "\"$in\"");
+      "-M " . &escape_arg($module),
+      "-t " . &escape_arg($trans),
+      "-o " . &escape_arg($out),
+      &escape_arg($in));
+
+   # v5.2 $rest should already have been escaped if necessary,
 
    $args = join(' ', $rest, $langparam, $codepageparam, $main);
 

@@ -36,6 +36,10 @@
    Also makeglossaries and makeglossaries-lite.lua.
   
    History:
+   * 5.2
+     - Switched from \@gls@extramakeindexopts to \@gls@extramakeindexarg
+       (Issue identified by Anthropic using Claude ANT-2026-D3EN4K2H.)
+     - Added escape_arg function.
    * 5.1
      - added check for \@glsmakeindexappname
    * 4.48 - 5.0:
@@ -72,7 +76,7 @@
      - changed first line from lua to texlua
 --]]
 
-thisversion = "5.1 (2026-04-21)"
+thisversion = "5.2 (2026-12-28)"
 
 quiet = false
 dryrun = false
@@ -168,13 +172,65 @@ function dorun(name, glg, gls, glo, language, codepage)
 end
 
 -- v4.47 only add double-quotes if text contains any spaces
+-- NB escape_arg should be used for content obtained from the aux
+-- file
 function quote_if_spaced(str)
 
-   if string.find(str, " ") then
-      str = '"' .. str .. '"' 
+   if str == nil then return nil end
+
+   if string.find(str, "%s") then
+
+-- v5.2 use double-quotes for Windows and single-quotes otherwise
+
+      if package.config:sub(1,1) == '/' then
+
+         str = "'" .. string.gsub(str, "([%'%c%\\])", "\\%1") .. "'" 
+
+      else
+
+-- v5.2 strip inner double quotes and control codes
+         str = '"' .. string.gsub(str, "[%\"%c]", "") .. '"' 
+      end
+
    end
 
-   return str;
+   return str
+
+end
+
+-- v5.2 new
+function escape_arg(str)
+
+   if str ~= nil then
+
+      if package.config:sub(1,1) == '/' then
+
+-- Escape
+         str =  string.gsub(str, "([%c%s%!%\"%#%$%%%&%'%(%)%*%:%;%<%=%>%?%@%[%\\%]%^%_%`%{%|%}%~])", "\\%1")
+
+      else
+
+-- Strip control codes and double quotes and then encapsulate with double-quotes if required.
+
+-- Percent symbols are awkward as double-quotes will still allow environment variables to be expanded but protecting the 
+-- percent symbol with a caret will only work if the content is not double-quoted, which makes escaping awkward.
+-- However, there's no reason for percent symbols to be in any of the aux commands provided for makeglossaries[-lite.lua]
+-- and the value of environment variables can easily be obtained in restricted mode with kpsewhich.
+-- Out of an abundance of caution, strip percent characters as well.
+
+        str = string.gsub(str, "[%\"%c%%]", "")
+
+        if string.find(str, "[^%w%-%.]") then
+
+           str = '"' .. str  .. '"' 
+
+        end
+
+      end
+
+   end
+
+   return str
 
 end
 
@@ -185,20 +241,24 @@ function doxindy(name, glg, gls, glo, language, codepage)
      codepage = "utf8"
   end
 
+  -- arguments already escaped
+
   cmd = string.format('%s -I xindy -L %s -C %s -M %s -t %s -o %s',
-    quote_if_spaced(xindyexec), language, codepage, quote_if_spaced(styfile), quote_if_spaced(glg), quote_if_spaced(gls))
+    xindyexec, language, codepage, styfile, glg, gls)
 
   if letterorder then cmd = string.format('%s -M ord/letorder', cmd) end
 
   if quiet then cmd = string.format('%s -q', cmd) end
 
-  cmd = string.format('%s %s', cmd, quote_if_spaced(glo))
+  cmd = string.format('%s %s', cmd, glo)
 
   if dryrun then
 
     print(cmd)
 
   else
+
+    if not quiet then print(cmd) end
 
     assert(os.execute(cmd), 
      string.format("Failed to execute '%s'", cmd))
@@ -214,7 +274,10 @@ function domakeindex(name, glg, gls, glo)
     makeindex_m = "makeindex";
   end
 
-  cmd = quote_if_spaced(makeindex_m)
+  -- arguments have already been escaped in call to dorun or when
+  -- parsing aux file or when processing makeglossaries-lite switches
+
+  cmd = makeindex_m
 
   if makeindex_c then cmd = cmd .. " -c" end
 
@@ -226,23 +289,26 @@ function domakeindex(name, glg, gls, glo)
 
   if quiet then cmd = cmd .. " -q" end
 
-  if glg ~= nil then cmd = string.format('%s -t %s', cmd, quote_if_spaced(glg)) end
+  if glg ~= nil then cmd = string.format('%s -t %s', cmd, glg) end
 
-  if gls ~= nil then cmd = string.format('%s -o %s', cmd, quote_if_spaced(gls)) end
+  if gls ~= nil then cmd = string.format('%s -o %s', cmd, gls) end
 
   if makeindex_p ~= nil then 
     cmd = string.format("%s -p %s", cmd, makeindex_p)
   end
 
   if styfile ~= nil then 
-    cmd = string.format('%s -s %s', cmd, quote_if_spaced(styfile))
+    cmd = string.format('%s -s %s', cmd, styfile)
   end
 
-  cmd = string.format('%s %s', cmd, quote_if_spaced(glo))
+  cmd = string.format('%s %s', cmd, glo)
 
   if dryrun then
     print(cmd)
   else
+
+    if not quiet then print(cmd) end
+
     assert(os.execute(cmd), 
      string.format("Failed to execute '%s'", cmd))
   end
@@ -273,6 +339,7 @@ while i <= #arg do
   then
     i = i + 1
     if i > #arg then error("-s requires a filename") end
+-- escaped later
     styfile = arg[i]
   elseif arg[i] == "-t"
   then
@@ -308,7 +375,7 @@ while i <= #arg do
   then
     i = i + 1
     if i > #arg then error("-x requires a filename") end
-    xindyexec = arg[i]
+    xindyexec = quote_if_spaced(arg[i])
 
 -- Makeindex Options
   elseif arg[i] == "-c"
@@ -327,12 +394,12 @@ while i <= #arg do
   then
     i = i + 1
     if i > #arg then error("-p requires a page number") end
-    makeindex_p = arg[i]
+    makeindex_p = quote_if_spaced(arg[i])
   elseif arg[i] == "-m"
   then
     i = i + 1
     if i > #arg then error("-m requires a filename") end
-    makeindex_m = arg[i]
+    makeindex_m = quote_if_spaced(arg[i])
 
 -- Unknown Option
   elseif string.sub(arg[i], 1, 1) == "-"
@@ -353,7 +420,7 @@ while i <= #arg do
 end
 
 if not quiet then
-  print(string.format("makeglossaries.lua version %s", thisversion))
+  print(string.format("makeglossaries-lite version %s", thisversion))
 end
 
 if infile == nil
@@ -436,8 +503,14 @@ i = string.len(styfile)
 if string.sub(styfile, i-3, i) == ".xdy"
 then
   isxindy = true
+  styfile = string.sub(styfile, 1, string.len(styfile)-4)
 elseif makeindex_m == nil then
-  makeindex_m = string.match(aux, "\\@glsmakeindexappname{([^}]*)}")
+  makeindex_m = escape_arg(string.match(aux, "\\@glsmakeindexappname{([^}]*)}"))
+end
+
+if styfile ~= nil
+then
+  styfile = escape_arg(styfile);
 end
 
 if not letterorder
@@ -448,7 +521,47 @@ then
   end
 end
 
-makeindex_extra = string.match(aux, "\\@gls@extramakeindexopts{([^}]*%.?%a*)}")
+-- Check for deprecated command
+
+if string.find(aux, "%\\%@gls%@extramakeindexopts%{")
+then
+
+  doWarning = false
+
+  for cliarg in
+    string.gmatch(aux, "%\\%@gls%@extramakeindexopts%{%s*([^}]*)%}") do
+
+    escaped = escape_arg(cliarg)
+
+    if escaped ~= cliarg then doWarning = true end
+
+    if makeindex_extra
+    then
+       makeindex_extra = makeindex_extra .. ' ' .. escaped
+    else
+       makeindex_extra = escaped
+    end
+  end
+
+  if doWarning then
+    io.stderr:write("Deprecated \\@gls@extramakeindexopts found. Rerun to update aux file and check makeglossaries-lite version matches glossaries.sty version.\n")
+  end
+
+else
+
+  for cliarg in
+    string.gmatch(aux, "%\\%@gls%@extramakeindexarg%{([^}]*)%}") do
+
+    if makeindex_extra
+    then
+       makeindex_extra = makeindex_extra .. ' ' .. escape_arg(cliarg)
+    else
+       makeindex_extra = escape_arg(cliarg)
+    end
+  end
+
+end
+
 
 if dryrun then print("Dry run mode. No commands will be executed.") end
 
@@ -534,7 +647,7 @@ then
 
     glo = infile .. "." .. glo
 
-    dorun(name, glg, gls, glo, value.language, value.codepage)
+    dorun(escape_arg(name), escape_arg(glg), escape_arg(gls), escape_arg(glo), escape_arg(value.language), escape_arg(value.codepage))
 
     done = true
   end
@@ -589,5 +702,5 @@ else
     codepage = 'utf8';
   end
 
-  dorun(onlyname, glg, gls, glo, language, codepage)
+  dorun(escape_arg(onlyname), escape_arg(glg), escape_arg(gls), escape_arg(glo), escape_arg(language), escape_arg(codepage))
 end
