@@ -1,3 +1,7 @@
+2027-01-01  Akira Kakuto  <kakuto@jcom.zaq.ne.jp>
+
+	* printversion.c: Update copyright year.
+
 2026-10-28  Ben Spitz  <1844060+diracdeltafunk@users.noreply.github.com>
 
 	* texmfmp.c (GETC): new macro, getc_unlocked or equivalent,
